@@ -11,9 +11,9 @@ function TrustedCraftsmen({ isLoading = false }: { isLoading?: boolean }) {
     <section className="scroll-mt-24">
       <div className="mx-auto max-w-360 px-5 pt-12 md:px-10 md:pt-16">
         <PageHeader
-          title={"Trusted craftspeople."}
+          title={"Trusted craftspeople"}
           subTitle={
-            "Skilled local specialists for every trade—reviewed, experienced, and one click away."
+            "Skilled local specialists for every trade reviewed, experienced, and one click away."
           }
         />
         <div className="mt-7">

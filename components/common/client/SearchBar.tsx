@@ -137,7 +137,7 @@ function SearchBar({
 
         <button
           type="submit"
-          className="flex h-14 w-full items-center justify-center gap-2 bg-primary px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
+          className="flex h-14 cursor-pointer w-full items-center justify-center gap-2 bg-primary px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
         >
           <Search size={14} className="shrink-0" />
           <span className="truncate">Search</span>

@@ -204,13 +204,9 @@ export default function ProfileFeedbackForm({
                 </div>
               </>
             )}
-
-            <p className="text-xs text-muted-foreground">
-              Preview only. Responses are not sent or saved.
-            </p>
             <Button
               type="submit"
-              className="h-11 w-full rounded-md bg-foreground px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-background hover:bg-primary"
+              className="h-11 w-full cursor-pointer rounded-md bg-foreground px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-background hover:bg-primary"
             >
               Submit {form}
             </Button>

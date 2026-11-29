@@ -1,8 +1,19 @@
+import ApplicationsTable from "@/components/common/admin/ApplicationsTable";
+import PageHeader from "@/components/common/PageHeader";
 
- function ApplicationsPage () {
+function Applications() {
   return (
-    <div>ssss</div>
-  )
+    <>
+      <PageHeader
+        title={"Applications"}
+        subTitle={
+          "Craftsmen waiting for review before they appear in the public directory."
+        }
+      />
+      <hr className="mt-5" />
+      <ApplicationsTable />
+    </>
+  );
 }
 
-export default ApplicationsPage
+export default Applications;

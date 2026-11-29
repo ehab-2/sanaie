@@ -9,7 +9,7 @@ export default function SiteHeader() {
 
   return (
     <section className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex h-16 max-w-360 items-center gap-8 px-5 md:h-20 md:px-10">
+      <div className="mx-auto flex h-16 max-w-350 items-center gap-8 px-5 md:h-20 md:px-10">
         <Link
           href="/"
           className="flex items-center"

@@ -3,6 +3,7 @@ export type Craftsman = {
   name: string;
   initials: string;
   avatarUrl?: string;
+  status: "active" | "suspended";
   trade: string; 
   tradeLabel: string; 
   governorate: string; 

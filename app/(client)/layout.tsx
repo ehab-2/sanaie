@@ -5,7 +5,9 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main className="mx-auto flex w-full max-w-350 flex-1 flex-col">
+        {children}
+      </main>
       <Footer />
     </div>
   );

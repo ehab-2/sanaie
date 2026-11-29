@@ -22,7 +22,7 @@ export default function ProfileFeedbackActions({
           variant="outline"
           aria-haspopup="dialog"
           onClick={() => setActiveForm("review")}
-          className="h-10 w-full gap-2 rounded-md border-foreground bg-transparent px-3 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground hover:bg-foreground hover:text-background"
+          className="h-10 w-full cursor-pointer gap-2 rounded-md border-foreground bg-transparent px-3 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground hover:bg-foreground hover:text-background"
         >
           <Star size={13} />
           Review
@@ -32,7 +32,7 @@ export default function ProfileFeedbackActions({
           variant="outline"
           aria-haspopup="dialog"
           onClick={() => setActiveForm("complaint")}
-          className="h-10 w-full gap-2 rounded-md border-destructive bg-transparent px-3 font-mono text-[10px] uppercase tracking-[0.16em] text-destructive hover:bg-destructive hover:text-destructive-foreground"
+          className="h-10 w-full cursor-pointer gap-2 rounded-md border-destructive bg-transparent px-3 font-mono text-[10px] uppercase tracking-[0.16em] text-destructive hover:bg-destructive hover:text-destructive-foreground"
         >
           <Flag size={13} />
           Complaint

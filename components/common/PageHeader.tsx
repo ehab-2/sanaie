@@ -7,10 +7,10 @@ type Props = {
 function PageHeader({title, subTitle}: Props) {
   return (
         <div className="space-y-5 lg:col-span-5 lg:pt-2">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-4xl mb-3">
+          <h1 className="text-[33px] font-bold tracking-tight text-foreground mb-1.5 ">
             {title}<span className="text-primary">.</span>
           </h1>
-          <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+          <p className="max-w-80 text-[15px] leading-relaxed text-muted-foreground sm:max-w-100 ">
             {subTitle}
           </p>
         </div>

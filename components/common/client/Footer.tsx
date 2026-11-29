@@ -4,7 +4,7 @@ import Image from "next/image";
 export default function SiteFooter() {
   return (
     <footer className="mt-20 bg-[#1A1A1A] text-white">
-      <div className="mx-auto max-w-360 px-5 py-14 md:px-10 md:py-16">
+      <div className="mx-auto max-w-350 px-5 py-14 md:px-10 md:py-16">
         <div className="flex flex-col justify-around gap-10 md:flex-row ">
           <div>
             <Image src="/logo.png" alt="Logo" width={100} height={40} />

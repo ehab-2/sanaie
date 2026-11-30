@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# prisma
+/lib/generated/prisma
+
 # production
 /build
 

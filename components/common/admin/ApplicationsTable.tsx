@@ -107,7 +107,7 @@ function ApplicationsTable() {
                   <td className="px-3 py-2.5 text-right text-[12px] font-medium">
                     {application.experienceYears} yrs
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
+                  <td className="px-4 py-2.5 text-right font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
                     {formatDate(application.submittedAt)}
                   </td>
                 </tr>

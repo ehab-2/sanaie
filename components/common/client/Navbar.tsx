@@ -1,4 +1,4 @@
-'use client'
+"use client";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,25 +16,24 @@ export default function SiteHeader() {
           onClick={() => setOpen(false)}
           aria-label="Sanaie"
         >
-            <Image src="/logo.png" alt="Logo" width={100} height={40} />
+          <Image src="/logo.png" alt="Logo" width={100} height={40} />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
-          <Link
-            href="/craftspeople"
-            className="mono-label text-foreground/60 transition-colors hover:text-foreground"
-          >
-            Craftsmen
-          </Link>
-        </nav>
-
         <div className="ms-auto flex items-center gap-2 md:gap-3">
-          <Link
-            href="/join"
-            className="hidden rounded-md bg-foreground px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-background shadow-sm transition-colors hover:bg-primary sm:inline-flex"
-          >
-            Join as Craftsman
-          </Link>
+          <nav className="hidden items-center gap-3 md:flex">
+            <Link
+              href="/login"
+              className="rounded-md border border-border bg-card px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground shadow-sm transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+            >
+              Log In
+            </Link>
+            <Link
+              href="/sign-up"
+              className="rounded-md bg-primary px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-background shadow-sm transition-colors hover:bg-foreground hover:text-primary-foreground"
+            >
+              Sign Up
+            </Link>
+          </nav>
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
@@ -49,20 +48,20 @@ export default function SiteHeader() {
 
       {open ? (
         <div className="border-t border-border bg-background md:hidden">
-          <div className="mx-auto flex max-w-360 flex-col gap-1 px-5 py-4">
+          <div className="mx-auto flex max-w-360 flex-col gap-2 px-5 py-4">
             <Link
-              href="/craftspeople"
+              href="/login"
               onClick={() => setOpen(false)}
-              className="py-2.5 text-sm text-foreground"
+              className="rounded-md border border-border bg-card px-5 py-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-foreground shadow-sm"
             >
-              Craftsmen
+              Log In
             </Link>
             <Link
-              href="/join"
+              href="/sign-up"
               onClick={() => setOpen(false)}
-              className="mt-2 rounded-md bg-foreground px-5 py-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-background shadow-sm sm:hidden"
+              className="rounded-md bg-primary px-5 py-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-background shadow-sm"
             >
-              Join as Craftsman
+              Sign Up
             </Link>
           </div>
         </div>

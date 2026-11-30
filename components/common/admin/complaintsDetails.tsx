@@ -107,11 +107,11 @@ function ComplaintsDetails({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => onResolve(complaint.id)}
-                className="h-9 cursor-pointer rounded-md border border-border font-mono text-[9px] uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-accent"
+                className="h-9 cursor-pointer rounded-md border border-border font-mono text-[9px] uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-accent-foreground hover:text-accent"
               >
                 Dismiss
               </button>
@@ -121,13 +121,6 @@ function ComplaintsDetails({
                 className="h-9 cursor-pointer rounded-md border border-destructive font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground"
               >
                 Suspend Craftsman
-              </button>
-              <button
-                type="button"
-                onClick={() => onResolve(complaint.id)}
-                className="h-9 cursor-pointer rounded-md border border-border font-mono text-[9px] uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-accent"
-              >
-                Hide Review
               </button>
             </div>
           )}

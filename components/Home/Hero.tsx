@@ -19,30 +19,29 @@ function Hero() {
             WhatsApp.
           </p>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+          <div className="mt-8 flex justify-center lg:justify-start">
             <Link
               href="/craftspeople"
-              className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-3.5 text-center text-sm font-medium text-primary-foreground hover:bg-foreground"
+              className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-3.5 text-sm font-medium text-primary-foreground hover:bg-foreground"
             >
               Browse craftspeople
             </Link>
           </div>
         </div>
       </div>
+
       <div
         aria-hidden="true"
-        className="relative hidden w-full overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:block lg:w-[56%]"
+        className="hidden lg:absolute lg:inset-y-0 lg:right-0 lg:grid lg:w-[56%] lg:place-items-center lg:overflow-hidden lg:py-12 lg:pl-[12%] lg:pr-[3%] lg:[clip-path:polygon(20%_0,100%_0,100%_100%,0_100%)]"
       >
-        <div className="relative grid place-items-center border-t border-primary/60 px-4 py-8 sm:py-10 lg:absolute lg:inset-0 lg:border-t-0 lg:py-12 lg:pl-[12%] lg:pr-[3%] lg:[clip-path:polygon(20%_0,100%_0,100%_100%,0_100%)]">
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(hsl(var(--foreground)/0.05)_1px,transparent_1px),linear-gradient(90deg,hsl(var(--foreground)/0.05)_1px,transparent_1px)] bg-size-[32px_32px] mask-[radial-gradient(closest-side_at_56%_54%,#000_40%,transparent_100%)]" />
-          <Image
-            className="relative h-auto w-full max-w-100 sm:max-w-120 md:max-w-150 lg:max-w-120"
-            width={500}
-            height={500}
-            src={"/hero-art.svg"}
-            alt={""}
-          />
-        </div>
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(hsl(var(--foreground)/0.05)_1px,transparent_1px),linear-gradient(90deg,hsl(var(--foreground)/0.05)_1px,transparent_1px)] bg-size-[32px_32px] mask-[radial-gradient(closest-side_at_56%_54%,#000_40%,transparent_100%)]" />
+        <Image
+          src="/hero-art.svg"
+          alt=""
+          width={500}
+          height={500}
+          className="relative h-auto w-full max-w-120"
+        />
       </div>
     </section>
   );

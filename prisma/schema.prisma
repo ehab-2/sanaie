@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  CRAFTSMAN
+  ADMIN
+}
+
+enum ProfileStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum ComplaintStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+/// Authenticated account synced with Supabase Auth (no password stored).
+model User {
+  id               String            @id @db.Uuid
+  email            String            @unique
+  name             String
+  role             Role              @default(USER)
+  createdAt        DateTime          @default(now())
+  craftsmanProfile CraftsmanProfile?
+  reviews          Review[]
+  complaints       Complaint[]
+}
+
+/// Public directory profile for a registered craftsman, pending admin approval.
+model CraftsmanProfile {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @unique @db.Uuid
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trade       String
+  governorate String
+  bio         String
+  yearsExp    Int
+  phone       String
+  whatsapp    String
+  avatarUrl   String?
+  status      ProfileStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  photos      CraftsmanPhoto[]
+  reviews     Review[]
+  complaints  Complaint[]
+
+  @@index([trade])
+  @@index([governorate])
+  @@index([status])
+}
+
+/// User rating and comment on a craftsman, limited to one per user per craftsman.
+model Review {
+  id          String           @id @default(uuid()) @db.Uuid
+  rating      Int
+  comment     String
+  isHidden    Boolean          @default(false)
+  userId      String           @db.Uuid
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  craftsmanId String           @db.Uuid
+  craftsman   CraftsmanProfile @relation(fields: [craftsmanId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  @@unique([userId, craftsmanId])
+  @@index([craftsmanId])
+}
+
+/// User-submitted complaint against a craftsman for admin moderation.
+model Complaint {
+  id          String           @id @default(uuid()) @db.Uuid
+  reason      String
+  details     String
+  status      ComplaintStatus  @default(OPEN)
+  userId      String           @db.Uuid
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  craftsmanId String           @db.Uuid
+  craftsman   CraftsmanProfile @relation(fields: [craftsmanId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
+
+  @@index([status])
+  @@index([craftsmanId])
+}
+
+/// Portfolio work photo uploaded by a craftsman.
+model CraftsmanPhoto {
+  id          String           @id @default(uuid()) @db.Uuid
+  craftsmanId String           @db.Uuid
+  craftsman   CraftsmanProfile @relation(fields: [craftsmanId], references: [id], onDelete: Cascade)
+  url         String
+  createdAt   DateTime         @default(now())
+
+  @@index([craftsmanId])
+}

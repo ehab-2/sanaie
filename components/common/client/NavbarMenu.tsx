@@ -27,18 +27,15 @@ const mobileLanguageClass =
 
 function SignOutForm({
   mobile,
-  onClick,
   label,
 }: {
   mobile?: boolean;
-  onClick?: () => void;
   label: string;
 }) {
   return (
     <form action={logout} className={mobile ? "w-full" : undefined}>
       <button
         type="submit"
-        onClick={onClick}
         className={
           mobile
             ? `${mobileLinkClass} w-full`
@@ -147,7 +144,7 @@ export default function NavbarMenu({
               </>
             ) : role === "USER" ? (
               <>
-                <SignOutForm mobile onClick={closeMenu} label={signOutLabel} />
+                <SignOutForm mobile label={signOutLabel} />
                 <Link
                   href={joinHref}
                   onClick={closeMenu}
@@ -165,7 +162,7 @@ export default function NavbarMenu({
                 >
                   {t("Dashboard")}
                 </Link>
-                <SignOutForm mobile onClick={closeMenu} label={signOutLabel} />
+                <SignOutForm mobile label={signOutLabel} />
               </>
             ) : (
               <>
@@ -178,7 +175,7 @@ export default function NavbarMenu({
                     {t("My Profile")}
                   </Link>
                 ) : null}
-                <SignOutForm mobile onClick={closeMenu} label={signOutLabel} />
+                <SignOutForm mobile label={signOutLabel} />
               </>
             )}
             <LanguageToggleButton

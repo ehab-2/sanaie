@@ -6,11 +6,17 @@ function SkeletonBar({ className }: { className: string }) {
   );
 }
 
-export function CraftsmenGridSkeleton({ count = 6 }: { count?: number }) {
+export function CraftsmenGridSkeleton({
+  count = 6,
+  message = "Loading craftsmen...",
+}: {
+  count?: number;
+  message?: string;
+}) {
   return (
     <div aria-busy="true">
       <span className="sr-only" role="status">
-        Loading craftsmen...
+        {message}
       </span>
       <div
         aria-hidden="true"

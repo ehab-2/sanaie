@@ -8,3 +8,5 @@ export type Review = {
   comment: string;
   createdAt: string;
 };
+
+export type ReviewDraft = Pick<Review, "rating" | "comment">;

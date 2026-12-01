@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Ubuntu } from "next/font/google";
+import { cookies } from "next/headers";
+import { Cairo, Ubuntu } from "next/font/google";
+import { LanguageProvider } from "@/components/common/LanguageProvider";
 import "./globals.css";
 
 const ubuntu = Ubuntu({
@@ -9,24 +11,37 @@ const ubuntu = Ubuntu({
   display: "swap",
 });
 
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Sanaie",
-  description: "Find your suitable Craftsman",
+  description: "دليل الصنايعية والفنيين الموثوقين في مصر.",
 };
 
-export default function RootLayout({
+export const instant = false;
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const savedLocale = (await cookies()).get("sanaie_locale")?.value;
+  const locale = savedLocale === "en" ? "en" : "ar";
+
   return (
     <html
-      lang="en"
+      lang={locale === "ar" ? "ar-EG" : "en"}
+      dir={locale === "ar" ? "rtl" : "ltr"}
       data-scroll-behavior="smooth"
-      className={`${ubuntu.variable} h-full`}
+      className={`${ubuntu.variable} ${cairo.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-background font-body text-foreground antialiased">
-        {children}
+        <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
       </body>
     </html>
   );

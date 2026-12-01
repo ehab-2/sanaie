@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
 export default function SiteFooter() {
+  const { t } = useLanguage();
+
   return (
     <footer className="mt-20 bg-[#1A1A1A] text-white">
       <div className="mx-auto max-w-350 px-5 py-14 md:px-10 md:py-16">
@@ -9,8 +14,7 @@ export default function SiteFooter() {
           <div>
             <Image src="/logo.png" alt="Logo" width={100} height={40} />
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/55">
-              A directory of independent craftspeople and technicians across
-              Egypt.
+              {t("A directory of independent craftspeople and technicians across Egypt.")}
             </p>
           </div>
 
@@ -20,10 +24,10 @@ export default function SiteFooter() {
             </p>
             <div className="mt-4 flex flex-col gap-2 text-sm text-white/75">
               <Link href="/join" className="w-fit hover:text-primary">
-                Apply to join
+                {t("Apply to join")}
               </Link>
               <Link href="/craftspeople" className="w-fit hover:text-primary">
-                Craftsmen
+                {t("Craftsmen")}
               </Link>
             </div>
           </div>
@@ -31,7 +35,7 @@ export default function SiteFooter() {
 
         <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-white/35 md:flex-row md:items-center md:justify-between">
           <span>© 2026 Sanaie</span>
-          <span>All rights reserved</span>
+          <span>{t("All rights reserved")}</span>
         </div>
       </div>
     </footer>

@@ -38,6 +38,11 @@ export type Review = Prisma.ReviewModel
  */
 export type Complaint = Prisma.ComplaintModel
 /**
+ * Model SupportRequest
+ * Public support request that remains available even if the user account is removed.
+ */
+export type SupportRequest = Prisma.SupportRequestModel
+/**
  * Model CraftsmanPhoto
  * Portfolio work photo uploaded by a craftsman.
  */

@@ -1,22 +1,52 @@
 "use client";
 
+import { useOptimistic, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Star } from "lucide-react";
-import { craftsmen } from "@/data/craftsmen";
+import { toggleCraftsmanSuspensionAction } from "@/lib/actions/admin";
+import type { Craftsman } from "@/types/craftsman";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
-function handleSuspend() {
-  return undefined;
-}
+function CraftsmenTable({
+  initialCraftsmen,
+}: {
+  initialCraftsmen: Craftsman[];
+}) {
+  const router = useRouter();
+  const { t } = useLanguage();
+  const [craftsmen, updateOptimistic] = useOptimistic(
+    initialCraftsmen,
+    (
+      current,
+      update: { id: string; nextStatus: "APPROVED" | "SUSPENDED" },
+    ) =>
+      current.map((item) =>
+        item.id === update.id
+          ? {
+              ...item,
+              status: update.nextStatus === "SUSPENDED" ? "suspended" : "active",
+            }
+          : item,
+      ),
+  );
+  const [isPending, startTransition] = useTransition();
 
-function handleReactivate() {
-  return undefined;
-}
+  function handleStatusChange(
+    id: string,
+    nextStatus: "APPROVED" | "SUSPENDED",
+  ) {
+    startTransition(async () => {
+      updateOptimistic({ id, nextStatus });
+      await toggleCraftsmanSuspensionAction(id, nextStatus);
+      router.refresh();
+    });
+  }
 
-function CraftsmenTable() {
   return (
     <div className="mt-7 overflow-x-auto rounded-md border border-border bg-card">
-      <table className="w-full min-w-200 table-fixed border-collapse text-left">
+      <table className="w-full min-w-200 table-fixed border-collapse text-start">
         <colgroup>
           <col className="w-[28%]" />
           <col className="w-[18%]" />
@@ -28,22 +58,22 @@ function CraftsmenTable() {
         <thead>
           <tr className="border-b border-border">
             <th scope="col" className="px-4 py-3.5 mono-label">
-              Name
+              {t("Name")}
             </th>
             <th scope="col" className="px-3 py-3.5 mono-label">
-              Trade
+              {t("Trade")}
             </th>
             <th scope="col" className="px-3 py-3.5 mono-label">
-              Governorate
+              {t("Governorate")}
             </th>
-            <th scope="col" className="px-3 py-3.5 text-right mono-label">
-              Rating
+            <th scope="col" className="px-3 py-3.5 text-end mono-label">
+              {t("Rating")}
             </th>
             <th scope="col" className="px-3 py-3.5 text-center mono-label">
-              Status
+              {t("Status")}
             </th>
-            <th scope="col" className="px-4 py-3.5 text-right mono-label">
-              Action
+            <th scope="col" className="px-4 py-3.5 text-end mono-label">
+              {t("Action")}
             </th>
           </tr>
         </thead>
@@ -58,8 +88,10 @@ function CraftsmenTable() {
                   href={`/craftspeople/craftsman/${craftsman.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Open ${craftsman.name}'s profile in a new tab`}
-                  className="flex w-full items-center gap-3 text-left"
+                  aria-label={t("Open {name}'s profile in a new tab", {
+                    name: craftsman.name,
+                  })}
+                  className="flex w-full items-center gap-3 text-start"
                 >
                   <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden bg-foreground font-mono text-[10px] text-background">
                     {craftsman.avatarUrl ? (
@@ -68,7 +100,6 @@ function CraftsmenTable() {
                         alt=""
                         fill
                         sizes="40px"
-                        unoptimized
                         className="object-cover"
                       />
                     ) : (
@@ -81,12 +112,12 @@ function CraftsmenTable() {
                 </Link>
               </td>
               <td className="px-3 py-2.5 text-[12px] text-muted-foreground">
-                {craftsman.tradeLabel}
+                {t(craftsman.tradeLabel)}
               </td>
               <td className="px-3 py-2.5 text-[12px] text-muted-foreground">
-                {craftsman.governorate}
+                {t(craftsman.governorate)}
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td className="px-3 py-2.5 text-end">
                 <span className="inline-flex items-center justify-end gap-1.5 text-[12px] font-medium">
                   <Star size={12} className="fill-primary text-primary" />
                   {craftsman.rating.toFixed(1)}
@@ -100,25 +131,27 @@ function CraftsmenTable() {
                       : "border-destructive text-destructive"
                   }`}
                 >
-                  {craftsman.status}
+                  {t(craftsman.status)}
                 </span>
               </td>
-              <td className="px-4 py-2.5 text-right">
+              <td className="px-4 py-2.5 text-end">
                 {craftsman.status === "active" ? (
                   <button
                     type="button"
-                    onClick={handleSuspend}
-                    className="h-9 rounded-md border cursor-pointer border-destructive px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground"
+                    disabled={isPending}
+                    onClick={() => handleStatusChange(craftsman.id, "SUSPENDED")}
+                    className="h-9 cursor-pointer rounded-md border border-destructive px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Suspend
+                    {t("Suspend")}
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={handleReactivate}
-                    className="h-9 cursor-pointer rounded-md bg-foreground px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-background transition-colors hover:bg-primary hover:text-primary-foreground"
+                    disabled={isPending}
+                    onClick={() => handleStatusChange(craftsman.id, "APPROVED")}
+                    className="h-9 cursor-pointer rounded-md bg-foreground px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-background transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Reactivate
+                    {t("Reactivate")}
                   </button>
                 )}
               </td>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { craftsmen } from "@/data/craftsmen";
+import { getCraftsmanProfileById } from "@/lib/queries/directory";
 import CraftsmanWorkGalleryContent from "@/components/profile/CraftsmanWorkGalleryContent";
 import { LoadingPage } from "@/components/common/LoadingPage";
 
@@ -9,15 +9,11 @@ type CraftsmanWorkPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export function generateStaticParams() {
-  return craftsmen.map(({ id }) => ({ id }));
-}
-
 export async function generateMetadata({
   params,
 }: CraftsmanWorkPageProps): Promise<Metadata> {
   const { id } = await params;
-  const craftsman = craftsmen.find((item) => item.id === id);
+  const craftsman = await getCraftsmanProfileById(id);
 
   if (!craftsman) {
     return { title: "Work Not Found | Sanaie" };
@@ -31,7 +27,7 @@ export async function generateMetadata({
 
 async function CraftsmanWorkRoute({ params }: CraftsmanWorkPageProps) {
   const { id } = await params;
-  const craftsman = craftsmen.find((item) => item.id === id);
+  const craftsman = await getCraftsmanProfileById(id);
 
   if (!craftsman) {
     notFound();

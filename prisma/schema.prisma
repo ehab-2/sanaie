@@ -26,6 +26,11 @@ enum ComplaintStatus {
   DISMISSED
 }
 
+enum SupportRequestStatus {
+  OPEN
+  RESOLVED
+}
+
 /// Authenticated account synced with Supabase Auth (no password stored).
 model User {
   id               String            @id @db.Uuid
@@ -92,6 +97,19 @@ model Complaint {
 
   @@index([status])
   @@index([craftsmanId])
+}
+
+/// Public support request that remains available even if the user account is removed.
+model SupportRequest {
+  id        String               @id @default(uuid()) @db.Uuid
+  name      String?
+  email     String
+  message   String
+  status    SupportRequestStatus @default(OPEN)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  @@index([status, createdAt])
 }
 
 /// Portfolio work photo uploaded by a craftsman.

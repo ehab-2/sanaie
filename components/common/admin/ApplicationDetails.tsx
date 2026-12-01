@@ -3,6 +3,7 @@ import { Application } from "@/types/application";
 import { useState } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
 
 function getInitials(name: string) {
@@ -14,8 +15,8 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+function formatDate(date: string, locale: "ar" | "en") {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -24,13 +25,16 @@ function formatDate(date: string) {
 
 function ApplicationDetails({
   application,
+  isPending = false,
   onClose,
   onReview,
 }: {
   application: Application;
+  isPending?: boolean;
   onClose: () => void;
-  onReview: (id: string) => void;
+  onReview: (id: string, decision: "approve" | "reject") => void;
 }) {
+  const { locale, t } = useLanguage();
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const visiblePhotos = showAllPhotos
     ? application.photos
@@ -49,12 +53,11 @@ function ApplicationDetails({
         onClick={(event) => event.stopPropagation()}
       >
         <header className="relative border-b border-border px-6 pb-5 pt-5">
-          <p className="mono-label">Application · {application.id}</p>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close application details"
-            className="absolute right-3 top-3 inline-flex h-6 w-6 items-center justify-center rounded-md border border-primary text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+            aria-label={t("Close application details")}
+            className="absolute end-3 top-3 inline-flex h-6 w-6 items-center justify-center rounded-md border border-primary text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             <X size={14} />
           </button>
@@ -70,7 +73,7 @@ function ApplicationDetails({
                 {application.name}
               </h2>
               <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
-                {application.trade} · {application.governorate}
+                {t(application.trade)} · {t(application.governorate)}
               </p>
             </div>
           </div>
@@ -78,7 +81,7 @@ function ApplicationDetails({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
           <section>
-            <h3 className="mono-label">About the work</h3>
+            <h3 className="mono-label">{t("About the work")}</h3>
             <p className="mt-2 text-[13px] leading-relaxed text-foreground/90">
               {application.about}
             </p>
@@ -86,31 +89,31 @@ function ApplicationDetails({
 
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5">
             <div>
-              <dt className="mono-label">Trade</dt>
+              <dt className="mono-label">{t("Trade")}</dt>
               <dd className="mt-1 text-[13px] font-medium">
-                {application.trade}
+                {t(application.trade)}
               </dd>
             </div>
             <div>
-              <dt className="mono-label">Governorate</dt>
+              <dt className="mono-label">{t("Governorate")}</dt>
               <dd className="mt-1 text-[13px] font-medium">
-                {application.governorate}
+                {t(application.governorate)}
               </dd>
             </div>
             <div>
-              <dt className="mono-label">Experience</dt>
+              <dt className="mono-label">{t("Experience")}</dt>
               <dd className="mt-1 text-[13px] font-medium">
-                {application.experienceYears} years
+                {t("{count} years", { count: application.experienceYears })}
               </dd>
             </div>
             <div>
-              <dt className="mono-label">Submitted</dt>
+              <dt className="mono-label">{t("Submitted")}</dt>
               <dd className="mt-1 text-[13px] font-medium">
-                {formatDate(application.submittedAt)}
+                {formatDate(application.submittedAt, locale)}
               </dd>
             </div>
             <div>
-              <dt className="mono-label">Phone</dt>
+              <dt className="mono-label">{t("Phone")}</dt>
               <dd className="mt-1 text-[13px] font-medium">
                 <a
                   href={`tel:${application.phone.replaceAll(" ", "")}`}
@@ -121,23 +124,23 @@ function ApplicationDetails({
               </dd>
             </div>
             <div>
-              <dt className="mono-label">Photos</dt>
+              <dt className="mono-label">{t("Photos")}</dt>
               <dd className="mt-1 text-[13px] font-medium">
-                {application.photos.length} attached
+                {t("{count} attached", { count: application.photos.length })}
               </dd>
             </div>
           </dl>
 
           <section className="mt-8">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="mono-label">Portfolio</h3>
+              <h3 className="mono-label">{t("Portfolio")}</h3>
               {application.photos.length > 4 && (
                 <button
                   type="button"
                   onClick={() => setShowAllPhotos((showing) => !showing)}
                   className="font-mono text-[9px] uppercase tracking-[0.16em] cursor-pointer transition-colors hover:text-primary"
                 >
-                  {showAllPhotos ? "Show less" : "Show more"}
+                  {t(showAllPhotos ? "Show less" : "Show more")}
                 </button>
               )}
             </div>
@@ -150,7 +153,10 @@ function ApplicationDetails({
                   >
                     <Image
                       src={photo}
-                      alt={`${application.trade} portfolio image ${index + 1}`}
+                      alt={t("{trade} portfolio image {number}", {
+                        trade: t(application.trade),
+                        number: index + 1,
+                      })}
                       fill
                       sizes="(max-width: 504px) 45vw, 224px"
                       className="object-cover"
@@ -160,7 +166,7 @@ function ApplicationDetails({
               </div>
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">
-                No portfolio photos attached.
+                {t("No portfolio photos attached.")}
               </p>
             )}
           </section>
@@ -169,17 +175,19 @@ function ApplicationDetails({
         <footer className="grid grid-cols-2 gap-2 border-t border-border px-6 py-4">
           <button
             type="button"
-            onClick={() => onReview(application.id)}
-            className="h-9 cursor-pointer rounded-md bg-foreground font-mono text-[9px] uppercase tracking-[0.16em] text-background transition-colors hover:bg-primary hover:text-primary-foreground"
+            disabled={isPending}
+            onClick={() => onReview(application.id, "approve")}
+            className="h-9 cursor-pointer rounded-md bg-foreground font-mono text-[9px] uppercase tracking-[0.16em] text-background transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Approve
+            {isPending ? t("Saving...") : t("Approve")}
           </button>
           <button
             type="button"
-            onClick={() => onReview(application.id)}
-            className="h-9 rounded-md cursor-pointer border border-destructive font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground"
+            disabled={isPending}
+            onClick={() => onReview(application.id, "reject")}
+            className="h-9 cursor-pointer rounded-md border border-destructive font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Reject
+            {isPending ? t("Saving...") : t("Reject")}
           </button>
         </footer>
       </aside>

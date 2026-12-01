@@ -101,6 +101,26 @@
   }
 }
 
+html[lang="ar-EG"] {
+  --font-ubuntu: var(--font-cairo);
+  --font-sans: var(--font-cairo);
+  --font-heading: var(--font-cairo);
+  --font-body: var(--font-cairo);
+  --font-display: var(--font-cairo);
+  --font-mono: var(--font-cairo);
+}
+
+html[lang="ar-EG"] .mono-label,
+html[lang="ar-EG"] [class~="text-[9px]"],
+html[lang="ar-EG"] [class~="text-[10px]"],
+html[lang="ar-EG"] [class~="text-[11px]"],
+html[lang="ar-EG"] [class~="text-[12px]"],
+html[lang="ar-EG"] [class~="text-xs"] {
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
 /* ============================================
    COLOR VARIABLES
    ============================================ */

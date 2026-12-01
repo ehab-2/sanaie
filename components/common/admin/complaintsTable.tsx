@@ -1,22 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { complaints as initialComplaints } from "@/data/complaints";
-import { ComplaintStatus } from "@/types/complaint";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { resolveComplaintAction } from "@/lib/actions/admin";
+import type {
+  AdminComplaint,
+  ComplaintResolutionAction,
+  ComplaintStatus,
+} from "@/types/complaint";
 import ComplaintsDetails from "./complaintsDetails";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+function formatDate(date: string, locale: "ar" | "en") {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   }).format(new Date(`${date}T12:00:00`));
 }
 
-function ComplaintsTable() {
-  const [complaints, setComplaints] = useState(initialComplaints);
+function ComplaintsTable({
+  initialComplaints,
+}: {
+  initialComplaints: AdminComplaint[];
+}) {
+  const router = useRouter();
+  const { locale, t } = useLanguage();
+  const [complaints, resolveOptimistic] = useOptimistic(
+    initialComplaints,
+    (current, resolvedId: string) =>
+      current.map((complaint) =>
+        complaint.id === resolvedId
+          ? { ...complaint, status: "resolved" }
+          : complaint,
+      ),
+  );
   const [activeTab, setActiveTab] = useState<ComplaintStatus>("new");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const newCount = complaints.filter((c) => c.status === "new").length;
   const resolvedCount = complaints.filter((c) => c.status === "resolved").length;
@@ -37,13 +58,13 @@ function ComplaintsTable() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedComplaint]);
 
-  function handleResolve(id: string) {
-    setComplaints((current) =>
-      current.map((complaint) =>
-        complaint.id === id ? { ...complaint, status: "resolved" } : complaint,
-      ),
-    );
-    setSelectedId(null);
+  function handleResolve(id: string, action: ComplaintResolutionAction) {
+    startTransition(async () => {
+      resolveOptimistic(id);
+      await resolveComplaintAction(id, action);
+      setSelectedId(null);
+      router.refresh();
+    });
   }
 
   return (
@@ -58,7 +79,7 @@ function ComplaintsTable() {
               : "border-border bg-card text-muted-foreground hover:text-foreground"
           }`}
         >
-          New ({newCount})
+          {t("New ({count})", { count: newCount })}
         </button>
         <button
           type="button"
@@ -69,12 +90,12 @@ function ComplaintsTable() {
               : "border-border bg-card text-muted-foreground hover:text-foreground"
           }`}
         >
-          Resolved ({resolvedCount})
+          {t("Resolved ({count})", { count: resolvedCount })}
         </button>
       </div>
 
       <div className="mt-5 overflow-x-auto rounded-md border border-border bg-card">
-        <table className="w-full min-w-175 table-fixed border-collapse text-left">
+        <table className="w-full min-w-175 table-fixed border-collapse text-start">
           <colgroup>
             <col className="w-[18%]" />
             <col className="w-[42%]" />
@@ -85,19 +106,19 @@ function ComplaintsTable() {
           <thead>
             <tr className="border-b border-border">
               <th scope="col" className="px-4 py-3.5 mono-label">
-                Type
+                {t("Type")}
               </th>
               <th scope="col" className="px-3 py-3.5 mono-label">
-                Reason
+                {t("Reason")}
               </th>
               <th scope="col" className="px-3 py-3.5 mono-label">
-                Reporter
+                {t("Reporter")}
               </th>
               <th scope="col" className="px-3 py-3.5 mono-label">
-                Date
+                {t("Date")}
               </th>
-              <th scope="col" className="px-4 py-3.5 text-right mono-label">
-                Status
+              <th scope="col" className="px-4 py-3.5 text-end mono-label">
+                {t("Status")}
               </th>
             </tr>
           </thead>
@@ -109,18 +130,18 @@ function ComplaintsTable() {
                 className="cursor-pointer border-b border-border last:border-b-0 hover:bg-accent/50"
               >
                 <td className="px-4 py-3.5 text-[13px] font-medium text-foreground">
-                  {complaint.type}
+                  {t(complaint.type)}
                 </td>
                 <td className="truncate px-3 py-3.5 text-[12px] text-muted-foreground">
-                  {complaint.reason}
+                  {t(complaint.reason)}
                 </td>
                 <td className="px-3 py-3.5 text-[12px] text-muted-foreground">
                   {complaint.reporter}
                 </td>
                 <td className="px-3 py-3.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                  {formatDate(complaint.createdAt)}
+                  {formatDate(complaint.createdAt, locale)}
                 </td>
-                <td className="px-4 py-3.5 text-right">
+                <td className="px-4 py-3.5 text-end">
                   <span
                     className={`inline-flex border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] ${
                       complaint.status === "new"
@@ -128,7 +149,7 @@ function ComplaintsTable() {
                         : "border-primary/50 text-primary"
                     }`}
                   >
-                    {complaint.status}
+                    {t(complaint.status)}
                   </span>
                 </td>
               </tr>
@@ -138,8 +159,8 @@ function ComplaintsTable() {
         {visibleComplaints.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-muted-foreground">
             {activeTab === "new"
-              ? "No open complaints to review."
-              : "No resolved complaints yet."}
+              ? t("No open complaints to review.")
+              : t("No resolved complaints yet.")}
           </p>
         )}
       </div>
@@ -148,6 +169,7 @@ function ComplaintsTable() {
         <ComplaintsDetails
           key={selectedComplaint.id}
           complaint={selectedComplaint}
+          isPending={isPending}
           onClose={() => setSelectedId(null)}
           onResolve={handleResolve}
         />

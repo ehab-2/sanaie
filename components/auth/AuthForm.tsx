@@ -1,19 +1,67 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { login, signUp, type AuthActionState } from "@/lib/actions/auth";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
 type AuthFormProps = {
   mode: "login" | "signup";
+  returnTo?: string;
 };
 
-export default function AuthForm({ mode }: AuthFormProps) {
+const initialState: AuthActionState = {};
+
+export default function AuthForm({ mode, returnTo }: AuthFormProps) {
+  const { t } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const isSignUp = mode === "signup";
 
+  const [state, formAction, isPending] = useActionState(
+    isSignUp ? signUp : login,
+    initialState
+  );
+
   return (
-    <form className="rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8">
+    <form
+      action={formAction}
+      noValidate
+      className="rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8"
+    >
+      {isSignUp && returnTo && (
+        <input type="hidden" name="returnTo" value={returnTo} />
+      )}
+      {state.error && (
+        <div
+          role="alert"
+          className="mb-5 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          {t(state.error)}
+        </div>
+      )}
+      {isSignUp && state.supportRequired && (
+        <p className="-mt-3 mb-5 text-sm text-muted-foreground">
+          <Link
+            href="/support"
+            className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+          >
+            {t("Submit a support request")}
+          </Link>
+        </p>
+      )}
+      {state.message && (
+        <div
+          role="status"
+          className="mb-5 rounded-md border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground"
+        >
+          {t(state.message)}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-5">
         {isSignUp && (
           <div>
@@ -21,17 +69,24 @@ export default function AuthForm({ mode }: AuthFormProps) {
               htmlFor="auth-name"
               className="mono-label block text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground"
             >
-              FULL NAME
+              {t("FULL NAME")}
             </label>
             <input
               id="auth-name"
               name="name"
               type="text"
-              required
               autoComplete="name"
-              placeholder="Ahmed Mostafa"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              aria-invalid={Boolean(state.fieldErrors?.name)}
+              placeholder={t("Ahmed Mostafa")}
               className="mt-2 h-11 w-full rounded-md border border-border bg-background/70 px-4 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:ring-1 focus:ring-ring"
             />
+            {state.fieldErrors?.name && (
+              <p className="mt-1.5 text-xs text-destructive">
+                {t(state.fieldErrors.name)}
+              </p>
+            )}
           </div>
         )}
 
@@ -40,17 +95,24 @@ export default function AuthForm({ mode }: AuthFormProps) {
             htmlFor="auth-email"
             className="mono-label block text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground"
           >
-            EMAIL ADDRESS
+            {t("EMAIL ADDRESS")}
           </label>
           <input
             id="auth-email"
             name="email"
             type="email"
-            required
             autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={Boolean(state.fieldErrors?.email)}
             placeholder="you@example.com"
             className="mt-2 h-11 w-full rounded-md border border-border bg-background/70 px-4 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:ring-1 focus:ring-ring"
           />
+          {state.fieldErrors?.email && (
+            <p className="mt-1.5 text-xs text-destructive">
+              {t(state.fieldErrors.email)}
+            </p>
+          )}
         </div>
 
         <div>
@@ -58,62 +120,96 @@ export default function AuthForm({ mode }: AuthFormProps) {
             htmlFor="auth-password"
             className="mono-label block text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground"
           >
-            PASSWORD
+            {t("PASSWORD")}
           </label>
           <div className="relative mt-2">
             <input
               id="auth-password"
               name="password"
               type={showPassword ? "text" : "password"}
-              required
-              minLength={6}
               autoComplete={isSignUp ? "new-password" : "current-password"}
-              placeholder={isSignUp ? "Create a password (min. 6 chars)" : "Enter your password"}
-              className="h-11 w-full rounded-md border border-border bg-background/70 px-4 pr-11 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:ring-1 focus:ring-ring"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={Boolean(state.fieldErrors?.password)}
+              placeholder={
+                isSignUp
+                  ? t("Create a password (min. 6 chars)")
+                  : t("Enter your password")
+              }
+              className="h-11 w-full rounded-md border border-border bg-background/70 px-4 pe-11 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:ring-1 focus:ring-ring"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+              aria-label={t(showPassword ? "Hide password" : "Show password")}
+              className="absolute inset-y-0 end-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
             >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
             </button>
           </div>
+          {state.fieldErrors?.password && (
+            <p className="mt-1.5 text-xs text-destructive">
+              {t(state.fieldErrors.password)}
+            </p>
+          )}
         </div>
       </div>
 
       <button
         type="submit"
-        className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-6 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-background shadow-sm transition-colors hover:bg-foreground hover:text-primary-foreground"
+        disabled={isPending}
+        className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-6 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-background shadow-sm transition-colors hover:bg-foreground hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span>{isSignUp ? "CREATE ACCOUNT" : "LOG IN"}</span>
-        <ArrowRight className="h-4 w-4" />
+        <span>
+          {isPending
+            ? isSignUp
+              ? t("CREATING ACCOUNT...")
+              : t("LOGGING IN...")
+            : isSignUp
+              ? t("CREATE ACCOUNT")
+              : t("LOG IN")}
+        </span>
+        <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
       </button>
 
       <div className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
         {isSignUp ? (
           <>
-            Already have an account?{" "}
+            {t("Already have an account? ")}
             <Link
               href="/login"
               className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
             >
-              Log in
+              {t("Log in")}
             </Link>
           </>
         ) : (
           <>
-            Don&apos;t have an account?{" "}
+            {t("Don't have an account? ")}
             <Link
               href="/sign-up"
               className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
             >
-              Sign up
+              {t("Sign up now")}
             </Link>
           </>
         )}
       </div>
+      {!isSignUp && (
+        <p className="mt-4 text-center text-sm text-muted-foreground">
+          {t("Account access issue? ")}
+          <Link
+            href="/support"
+            className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+          >
+            {t("Contact support")}
+          </Link>
+        </p>
+      )}
     </form>
   );
 }

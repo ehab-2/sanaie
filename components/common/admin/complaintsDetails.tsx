@@ -1,10 +1,14 @@
 "use client";
 
 import { X } from "lucide-react";
-import { AdminComplaint } from "@/types/complaint";
+import type {
+  AdminComplaint,
+  ComplaintResolutionAction,
+} from "@/types/complaint";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+function formatDate(date: string, locale: "ar" | "en") {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -13,15 +17,18 @@ function formatDate(date: string) {
 
 type ComplaintsDetailsProps = {
   complaint: AdminComplaint;
+  isPending?: boolean;
   onClose: () => void;
-  onResolve: (id: string) => void;
+  onResolve: (id: string, action: ComplaintResolutionAction) => void;
 };
 
 function ComplaintsDetails({
   complaint,
+  isPending = false,
   onClose,
   onResolve,
 }: ComplaintsDetailsProps) {
+  const { locale, t } = useLanguage();
   const isResolved = complaint.status === "resolved";
 
   return (
@@ -40,8 +47,8 @@ function ComplaintsDetails({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close complaint details"
-            className="absolute right-3 top-3 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-primary text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+            aria-label={t("Close complaint details")}
+            className="absolute end-3 top-3 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-primary text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             <X size={14} />
           </button>
@@ -49,16 +56,16 @@ function ComplaintsDetails({
             id="complaint-title"
             className="mt-3 font-heading text-xl font-medium tracking-tight text-foreground"
           >
-            {complaint.type}
+            {t(complaint.type)}
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-            {complaint.reason}
+            {t(complaint.reason)}
           </p>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
           <section>
-            <h3 className="mono-label">What was reported</h3>
+            <h3 className="mono-label">{t("What was reported")}</h3>
             <p className="mt-2 text-[13px] leading-relaxed text-foreground/90">
               {complaint.details}
             </p>
@@ -66,25 +73,25 @@ function ComplaintsDetails({
 
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5">
             <div>
-              <dt className="mono-label">Reporter</dt>
+              <dt className="mono-label">{t("Reporter")}</dt>
               <dd className="mt-1 text-[13px] font-medium text-foreground">
                 {complaint.reporter}
               </dd>
             </div>
             <div>
-              <dt className="mono-label">Date</dt>
+              <dt className="mono-label">{t("Date")}</dt>
               <dd className="mt-1 text-[13px] font-medium text-foreground">
-                {formatDate(complaint.createdAt)}
+                {formatDate(complaint.createdAt, locale)}
               </dd>
             </div>
             <div>
-              <dt className="mono-label">Craftsman</dt>
+              <dt className="mono-label">{t("Craftsman")}</dt>
               <dd className="mt-1 text-[13px] font-medium text-foreground">
                 {complaint.craftsmanName}
               </dd>
             </div>
             <div>
-              <dt className="mono-label">Type</dt>
+              <dt className="mono-label">{t("Type")}</dt>
               <dd className="mt-1 text-[13px] font-medium text-foreground">
                 {complaint.type}
               </dd>
@@ -96,31 +103,33 @@ function ComplaintsDetails({
           {isResolved ? (
             <div className="flex items-center justify-between gap-3">
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                This complaint is resolved
+                {t("This complaint is resolved")}
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 className="h-9 cursor-pointer rounded-md border border-border px-4 font-mono text-[9px] uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-accent"
               >
-                Close
+                {t("Close")}
               </button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => onResolve(complaint.id)}
-                className="h-9 cursor-pointer rounded-md border border-border font-mono text-[9px] uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-accent-foreground hover:text-accent"
+                disabled={isPending}
+                onClick={() => onResolve(complaint.id, "dismiss")}
+                className="h-9 cursor-pointer rounded-md border border-border font-mono text-[9px] uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-accent-foreground hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Dismiss
+                {isPending ? t("Saving...") : t("Dismiss")}
               </button>
               <button
                 type="button"
-                onClick={() => onResolve(complaint.id)}
-                className="h-9 cursor-pointer rounded-md border border-destructive font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground"
+                disabled={isPending}
+                onClick={() => onResolve(complaint.id, "suspend")}
+                className="h-9 cursor-pointer rounded-md border border-destructive font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Suspend Craftsman
+                {isPending ? t("Saving...") : t("Suspend Craftsman")}
               </button>
             </div>
           )}

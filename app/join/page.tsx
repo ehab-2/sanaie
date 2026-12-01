@@ -1,5 +1,5 @@
-import SingInForm from "@/components/signIn/SingInForm";
 import PageHeader from "@/components/common/PageHeader";
+import JoinForm from "@/components/signIn/JoinForm";
 
 export function JoinPage() {
   return (
@@ -16,7 +16,7 @@ export function JoinPage() {
         </div>
         {/* Right Column: Static UI Form Card */}
         <div className="lg:col-span-7">
-          <SingInForm/>
+          <JoinForm/>
         </div>
       </div>
     </section>

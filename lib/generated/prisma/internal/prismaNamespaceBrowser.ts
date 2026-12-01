@@ -55,6 +55,7 @@ export const ModelName = {
   CraftsmanProfile: 'CraftsmanProfile',
   Review: 'Review',
   Complaint: 'Complaint',
+  SupportRequest: 'SupportRequest',
   CraftsmanPhoto: 'CraftsmanPhoto'
 } as const
 
@@ -128,6 +129,19 @@ export const ComplaintScalarFieldEnum = {
 } as const
 
 export type ComplaintScalarFieldEnum = (typeof ComplaintScalarFieldEnum)[keyof typeof ComplaintScalarFieldEnum]
+
+
+export const SupportRequestScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  message: 'message',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupportRequestScalarFieldEnum = (typeof SupportRequestScalarFieldEnum)[keyof typeof SupportRequestScalarFieldEnum]
 
 
 export const CraftsmanPhotoScalarFieldEnum = {

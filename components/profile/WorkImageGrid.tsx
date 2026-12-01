@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
 interface WorkImageGridProps {
   images: string[];
@@ -13,6 +14,7 @@ export default function WorkImageGrid({
   images,
   tradeLabel,
 }: WorkImageGridProps) {
+  const { t } = useLanguage();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -45,15 +47,18 @@ export default function WorkImageGrid({
             key={src}
             type="button"
             onClick={() => open(src)}
-            aria-label={`Open ${tradeLabel} work sample ${index + 1}`}
-            className="group relative aspect-4/3 cursor-pointer overflow-hidden rounded-md border border-border bg-card text-left"
+            aria-label={t("Open {trade} work sample {number}", {
+              trade: t(tradeLabel),
+              number: index + 1,
+            })}
+            className="group relative aspect-4/3 cursor-pointer overflow-hidden rounded-md border border-border bg-card text-start"
           >
             <Image
               src={src}
               alt=""
               fill
               sizes="(max-width: 640px) calc(100vw - 2.5rem), (max-width: 1024px) calc(50vw - 2rem), 460px"
-              loading={index < 3 ? "eager" : "lazy"}
+              loading={index === 0 ? "eager" : "lazy"}
               fetchPriority={index === 0 ? "high" : "auto"}
               className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
             />
@@ -63,7 +68,7 @@ export default function WorkImageGrid({
 
       <dialog
         ref={dialogRef}
-        aria-label={`${tradeLabel} work image viewer`}
+        aria-label={t("{trade} work image viewer", { trade: t(tradeLabel) })}
         onCancel={(event) => {
           event.preventDefault();
           close();
@@ -80,7 +85,7 @@ export default function WorkImageGrid({
             <div className="relative h-[88dvh] w-[96vw] max-w-[1600px]">
               <Image
                 src={selectedImage}
-                alt={`${tradeLabel} work sample enlarged`}
+                alt={t("{trade} work sample enlarged", { trade: t(tradeLabel) })}
                 fill
                 sizes="(max-width: 1667px) 96vw, 1600px"
                 className="object-contain"
@@ -89,8 +94,8 @@ export default function WorkImageGrid({
             <button
               type="button"
               onClick={close}
-              aria-label="Close image viewer"
-              className="absolute right-0 top-0 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+              aria-label={t("Close image viewer")}
+              className="absolute end-0 top-0 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
             >
               <X size={20} />
             </button>

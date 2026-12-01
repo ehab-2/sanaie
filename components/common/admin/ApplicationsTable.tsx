@@ -1,10 +1,16 @@
 "use client"
-import { useEffect, useState } from "react";
-import { applications as initialApplications } from "@/data/applications";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  approveApplicationAction,
+  rejectApplicationAction,
+} from "@/lib/actions/admin";
+import type { Application } from "@/types/application";
 import ApplicationDetails from "./ApplicationDetails";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+function formatDate(date: string, locale: "ar" | "en") {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -20,9 +26,21 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-function ApplicationsTable() {
-  const [applications, setApplications] = useState(initialApplications);
+function ApplicationsTable({
+  initialApplications,
+}: {
+  initialApplications: Application[];
+}) {
+  const router = useRouter();
+  const { locale, t } = useLanguage();
+  const [applications, removeOptimistic] = useOptimistic(
+    initialApplications,
+    (current, reviewedId: string) =>
+      current.filter((application) => application.id !== reviewedId),
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
   const selectedApplication = applications.find(
     (application) => application.id === selectedId,
   );
@@ -38,18 +56,24 @@ function ApplicationsTable() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedApplication]);
 
-  function reviewApplication(id: string) {
-    setApplications((current) =>
-      current.filter((application) => application.id !== id),
-    );
-    setSelectedId(null);
+  function reviewApplication(id: string, decision: "approve" | "reject") {
+    startTransition(async () => {
+      removeOptimistic(id);
+      if (decision === "approve") {
+        await approveApplicationAction(id);
+      } else {
+        await rejectApplicationAction(id);
+      }
+      setSelectedId(null);
+      router.refresh();
+    });
   }
 
   return (
     <>
       <div>
         <div className="mt-7 overflow-x-auto rounded-md border border-border bg-card">
-          <table className="w-full min-w-175 table-fixed border-collapse text-left">
+          <table className="w-full min-w-175 table-fixed border-collapse text-start">
             <colgroup>
               <col className="w-[35%]" />
               <col className="w-[18%]" />
@@ -60,19 +84,19 @@ function ApplicationsTable() {
             <thead>
               <tr className="border-b border-border">
                 <th scope="col" className="px-4 py-3.5 mono-label">
-                  Name
+                  {t("Name")}
                 </th>
                 <th scope="col" className="px-3 py-3.5 mono-label">
-                  Trade
+                  {t("Trade")}
                 </th>
                 <th scope="col" className="px-3 py-3.5 mono-label">
-                  Governorate
+                  {t("Governorate")}
                 </th>
-                <th scope="col" className="px-3 py-3.5 text-right mono-label">
-                  Experience
+                <th scope="col" className="px-3 py-3.5 text-end mono-label">
+                  {t("Experience")}
                 </th>
-                <th scope="col" className="px-4 py-3.5 text-right mono-label">
-                  Date
+                <th scope="col" className="px-4 py-3.5 text-end mono-label">
+                  {t("Date")}
                 </th>
               </tr>
             </thead>
@@ -84,7 +108,7 @@ function ApplicationsTable() {
                   className="cursor-pointer border-b border-border last:border-b-0 hover:bg-accent/50"
                 >
                   <td className="px-4 py-2.5">
-                    <div className="flex w-full items-center gap-3 text-left">
+                    <div className="flex w-full items-center gap-3 text-start">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-foreground font-mono text-[10px] text-background">
                         {getInitials(application.name)}
                       </span>
@@ -92,23 +116,20 @@ function ApplicationsTable() {
                         <span className="block truncate text-[13px] font-medium text-foreground">
                           {application.name}
                         </span>
-                        <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
-                          {application.id}
-                        </span>
                       </span>
                     </div>
                   </td>
                   <td className="px-3 py-2.5 text-[12px] text-muted-foreground">
-                    {application.trade}
+                    {t(application.trade)}
                   </td>
                   <td className="px-3 py-2.5 text-[12px] text-muted-foreground">
-                    {application.governorate}
+                    {t(application.governorate)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[12px] font-medium">
-                    {application.experienceYears} yrs
+                  <td className="px-3 py-2.5 text-end text-[12px] font-medium">
+                    {t("{count} yrs", { count: application.experienceYears })}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                    {formatDate(application.submittedAt)}
+                  <td className="px-4 py-2.5 text-end font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                    {formatDate(application.submittedAt, locale)}
                   </td>
                 </tr>
               ))}
@@ -116,7 +137,7 @@ function ApplicationsTable() {
           </table>
           {applications.length === 0 && (
             <p className="px-5 py-10 text-center text-sm text-muted-foreground">
-              No applications are waiting for review.
+              {t("No applications are waiting for review.")}
             </p>
           )}
         </div>
@@ -126,6 +147,7 @@ function ApplicationsTable() {
         <ApplicationDetails
           key={selectedApplication.id}
           application={selectedApplication}
+          isPending={isPending}
           onClose={() => setSelectedId(null)}
           onReview={reviewApplication}
         />

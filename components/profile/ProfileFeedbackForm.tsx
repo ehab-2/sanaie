@@ -1,7 +1,9 @@
 "use client";
 
 import { Star, X } from "lucide-react";
-import { type SubmitEvent, useState } from "react";
+import { type FormEvent, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { submitComplaint, submitReview } from "@/lib/actions/feedback";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -19,8 +21,15 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  validateComplaintInput,
+  validateReviewInput,
+  type ComplaintFieldErrors,
+  type ReviewFieldErrors,
+} from "@/lib/validators/feedback";
 import type { ComplaintReason } from "@/types/complaint";
-import type { ReviewRating } from "@/types/review";
+import type { ReviewDraft, ReviewRating } from "@/types/review";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
 type FeedbackFormType = "review" | "complaint";
 
@@ -42,21 +51,103 @@ function getComplaintReason(value: string | null): ComplaintReason | null {
 
 export default function ProfileFeedbackForm({
   form,
+  craftsmanId,
   craftsmanName,
+  initialReview,
+  onReviewSaved,
   onClose,
 }: {
   form: FeedbackFormType;
+  craftsmanId: string;
   craftsmanName: string;
+  initialReview: ReviewDraft | null;
+  onReviewSaved: (review: ReviewDraft) => void;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [serverError, setServerError] = useState<string | null>(null);
   const [selectedRating, setSelectedRating] = useState<ReviewRating | null>(
-    null,
+    initialReview?.rating ?? null
   );
+  const [comment, setComment] = useState(initialReview?.comment ?? "");
+  const [reviewErrors, setReviewErrors] = useState<ReviewFieldErrors>({});
+
   const [complaintReason, setComplaintReason] =
     useState<ComplaintReason | null>(null);
+  const [details, setDetails] = useState("");
+  const [complaintErrors, setComplaintErrors] = useState<ComplaintFieldErrors>(
+    {}
+  );
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setServerError(null);
+
+    if (form === "review") {
+      const { data, fieldErrors } = validateReviewInput({
+        rating: selectedRating,
+        comment,
+      });
+      setReviewErrors(fieldErrors);
+      if (
+        !data ||
+        selectedRating === null ||
+        Object.keys(fieldErrors).length > 0
+      ) {
+        return;
+      }
+
+      const formData = new FormData();
+      formData.set("rating", String(data.rating));
+      formData.set("review", data.comment);
+
+      startTransition(async () => {
+        const result = await submitReview(craftsmanId, {}, formData);
+        if (result.fieldErrors) {
+          setReviewErrors(result.fieldErrors);
+        }
+        if (result.error) {
+          setServerError(result.error);
+          return;
+        }
+        if (result.ok) {
+          onReviewSaved({ rating: selectedRating, comment: data.comment });
+          router.refresh();
+          onClose();
+        }
+      });
+      return;
+    }
+
+    const { fieldErrors } = validateComplaintInput({
+      reason: complaintReason,
+      details,
+    });
+    setComplaintErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) {
+      return;
+    }
+
+    const formData = new FormData();
+    formData.set("reason", complaintReason ?? "");
+    formData.set("details", details);
+
+    startTransition(async () => {
+      const result = await submitComplaint(craftsmanId, {}, formData);
+      if (result.fieldErrors) {
+        setComplaintErrors(result.fieldErrors);
+      }
+      if (result.error) {
+        setServerError(result.error);
+        return;
+      }
+      if (result.ok) {
+        router.refresh();
+        onClose();
+      }
+    });
   }
 
   return (
@@ -75,15 +166,21 @@ export default function ProfileFeedbackForm({
           <SheetHeader className="flex-row items-start justify-between gap-4 p-0">
             <div className="space-y-2">
               <p className="mono-label">
-                {form === "review" ? "Share feedback" : "Report a concern"}
+                {form === "review"
+                  ? initialReview
+                    ? t("Edit your review")
+                    : t("Share feedback")
+                  : t("Report a concern")}
               </p>
               <SheetTitle className="font-heading text-xl font-medium">
                 {form === "review"
-                  ? `Review ${craftsmanName}`
-                  : `Complaint about ${craftsmanName}`}
+                  ? initialReview
+                    ? t("Edit your review of {name}", { name: craftsmanName })
+                    : t("Review {name}", { name: craftsmanName })
+                  : t("Complaint about {name}", { name: craftsmanName })}
               </SheetTitle>
               <SheetDescription className="sr-only">
-                Feedback preview form for {craftsmanName}.
+                {t("Feedback form for {name}.", { name: craftsmanName })}
               </SheetDescription>
             </div>
             <SheetClose
@@ -92,7 +189,7 @@ export default function ProfileFeedbackForm({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Close form"
+                  aria-label={t("Close form")}
                   className="shrink-0 border border-border text-muted-foreground hover:text-foreground"
                 />
               }
@@ -101,12 +198,20 @@ export default function ProfileFeedbackForm({
             </SheetClose>
           </SheetHeader>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+            {serverError && (
+              <div
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+              >
+                {t(serverError)}
+              </div>
+            )}
             {form === "review" ? (
               <>
                 <fieldset className="space-y-2">
                   <legend className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Rating
+                    {t("Rating")}
                   </legend>
                   <div className="flex items-center gap-2">
                     {reviewRatings.map((rating) => (
@@ -115,9 +220,14 @@ export default function ProfileFeedbackForm({
                           type="radio"
                           name="rating"
                           value={rating}
-                          required
                           checked={selectedRating === rating}
-                          onChange={() => setSelectedRating(rating)}
+                          onChange={() => {
+                            setSelectedRating(rating);
+                            setReviewErrors((prev) => ({
+                              ...prev,
+                              rating: undefined,
+                            }));
+                          }}
                           className="peer sr-only"
                         />
                         <Star
@@ -131,27 +241,47 @@ export default function ProfileFeedbackForm({
                           }`}
                         />
                         <span className="sr-only">
-                          {rating} {rating === 1 ? "star" : "stars"}
+                          {t(rating === 1 ? "{count} star" : "{count} stars", {
+                            count: rating,
+                          })}
                         </span>
                       </label>
                     ))}
                   </div>
+                  {reviewErrors.rating && (
+                    <p className="text-xs text-destructive">
+                      {t(reviewErrors.rating)}
+                    </p>
+                  )}
                 </fieldset>
                 <div className="space-y-2">
                   <label
                     htmlFor="review-comment"
                     className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
                   >
-                    Your review
+                    {t("Your review (optional)")}
                   </label>
                   <Textarea
                     id="review-comment"
                     name="review"
-                    required
+                    value={comment}
+                    onChange={(e) => {
+                      setComment(e.target.value);
+                      setReviewErrors((prev) => ({
+                        ...prev,
+                        comment: undefined,
+                      }));
+                    }}
+                    aria-invalid={Boolean(reviewErrors.comment)}
                     maxLength={2000}
                     rows={4}
                     className="h-40 resize-none"
                   />
+                  {reviewErrors.comment && (
+                    <p className="text-xs text-destructive">
+                      {t(reviewErrors.comment)}
+                    </p>
+                  )}
                 </div>
               </>
             ) : (
@@ -161,54 +291,85 @@ export default function ProfileFeedbackForm({
                     htmlFor="complaint-reason"
                     className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
                   >
-                    Reason
+                    {t("Reason")}
                   </label>
                   <Select
                     name="reason"
-                    required
                     value={complaintReason}
-                    onValueChange={(value) =>
-                      setComplaintReason(getComplaintReason(value))
-                    }
+                    onValueChange={(value) => {
+                      setComplaintReason(getComplaintReason(value));
+                      setComplaintErrors((prev) => ({
+                        ...prev,
+                        reason: undefined,
+                      }));
+                    }}
                   >
                     <SelectTrigger
                       id="complaint-reason"
+                      aria-invalid={Boolean(complaintErrors.reason)}
                       className="h-11! w-full rounded-md border-input bg-background px-4 py-3 text-sm focus-visible:border-primary focus-visible:ring-primary/50"
                     >
-                      <SelectValue placeholder="Select a reason" />
+                      <SelectValue placeholder={t("Select a reason")} />
                     </SelectTrigger>
                     <SelectContent>
                       {complaintReasonOptions.map(({ value, label }) => (
                         <SelectItem key={value} value={value}>
-                          {label}
+                          {t(label)}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  {complaintErrors.reason && (
+                    <p className="text-xs text-destructive">
+                      {t(complaintErrors.reason)}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <label
                     htmlFor="complaint-details"
                     className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
                   >
-                    Details
+                    {t("Details")}
                   </label>
                   <Textarea
                     id="complaint-details"
                     name="details"
-                    required
+                    value={details}
+                    onChange={(e) => {
+                      setDetails(e.target.value);
+                      setComplaintErrors((prev) => ({
+                        ...prev,
+                        details: undefined,
+                      }));
+                    }}
+                    aria-invalid={Boolean(complaintErrors.details)}
                     maxLength={2000}
                     rows={4}
                     className="h-40 resize-none"
                   />
+                  {complaintErrors.details && (
+                    <p className="text-xs text-destructive">
+                      {t(complaintErrors.details)}
+                    </p>
+                  )}
                 </div>
               </>
             )}
             <Button
               type="submit"
-              className="h-11 w-full cursor-pointer rounded-md bg-foreground px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-background hover:bg-primary"
+              disabled={isPending}
+              className="h-11 w-full cursor-pointer rounded-md bg-foreground px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-background hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Submit {form}
+              {isPending
+                ? t("Saving {form}...", {
+                    form: t(form === "review" ? "review" : "complaint"),
+                  })
+                : form === "review" && initialReview
+                  ? t("Update review")
+                  : t("Submit {form}", {
+                      form: t(form === "review" ? "review" : "complaint"),
+                    })}
             </Button>
           </form>
         </div>

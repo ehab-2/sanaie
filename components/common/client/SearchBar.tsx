@@ -7,6 +7,7 @@ import { BriefcaseBusiness, MapPin, Search } from "lucide-react";
 import { governorate } from "@/data/governorates";
 import { trades } from "@/data/trades";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useLanguage } from "@/components/common/LanguageProvider";
 
 interface SearchBarProps {
   initialTrade?: string;
@@ -20,6 +21,7 @@ function SearchBar({
   initialQuery = "",
 }: SearchBarProps) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedTrade, setSelectedTrade] = useState(initialTrade || "all");
   const [selectedGovernorate, setSelectedGovernorate] =
@@ -56,8 +58,8 @@ function SearchBar({
             name="q"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search by name or skill"
-            aria-label="Search by name or skill"
+            placeholder={t("Search by name or skill")}
+            aria-label={t("Search by name or skill")}
             className="h-full w-full bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground/80"
           />
         </div>
@@ -67,7 +69,7 @@ function SearchBar({
           onValueChange={(value) => setSelectedTrade(value ?? "all")}
         >
           <SelectTrigger
-            aria-label="All trades"
+            aria-label={t("All trades")}
             className="h-14! w-full rounded-none border-0 bg-card px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-foreground shadow-none focus:ring-0"
           >
             <div className="flex min-w-0 items-center gap-2">
@@ -76,7 +78,14 @@ function SearchBar({
                 className="shrink-0 text-primary"
               />
               <span className="truncate">
-                <SelectValue placeholder="ALL TRADES" />
+                <SelectValue placeholder={t("ALL TRADES")}>
+                  {t(
+                    selectedTrade === "all"
+                      ? "ALL TRADES"
+                      : (trades.find((trade) => trade.slug === selectedTrade)
+                          ?.label ?? selectedTrade),
+                  )}
+                </SelectValue>
               </span>
             </div>
           </SelectTrigger>
@@ -86,7 +95,7 @@ function SearchBar({
               value="all"
               className="w-full py-2.5 font-mono text-[11px] uppercase tracking-[0.12em]"
             >
-              ALL TRADES
+              {t("ALL TRADES")}
             </SelectItem>
             {trades.map((trade) => (
               <SelectItem
@@ -94,7 +103,7 @@ function SearchBar({
                 value={trade.slug}
                 className="w-full py-2.5 text-sm"
               >
-                {trade.label}
+                {t(trade.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -105,13 +114,21 @@ function SearchBar({
           onValueChange={(value) => setSelectedGovernorate(value ?? "all")}
         >
           <SelectTrigger
-            aria-label="All governorates"
+            aria-label={t("All governorates")}
             className="h-14! w-full rounded-none border-0 bg-card px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-foreground shadow-none focus:ring-0"
           >
             <div className="flex min-w-0 items-center gap-2">
               <MapPin size={14} className="shrink-0 text-primary" />
               <span className="truncate">
-                <SelectValue placeholder="ALL GOVERNORATES" />
+                <SelectValue placeholder={t("ALL GOVERNORATES")}>
+                  {t(
+                    selectedGovernorate === "all"
+                      ? "ALL GOVERNORATES"
+                      : (governorate.find(
+                          (item) => item.slug === selectedGovernorate,
+                        )?.label ?? selectedGovernorate),
+                  )}
+                </SelectValue>
               </span>
             </div>
           </SelectTrigger>
@@ -121,7 +138,7 @@ function SearchBar({
               value="all"
               className="w-full py-2.5 font-mono text-[11px] uppercase tracking-[0.12em]"
             >
-              ALL
+              {t("ALL")}
             </SelectItem>
             {governorate.map((gov) => (
               <SelectItem
@@ -129,7 +146,7 @@ function SearchBar({
                 value={gov.slug}
                 className="w-full py-2.5 text-sm"
               >
-                {gov.label}
+                {t(gov.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -140,7 +157,7 @@ function SearchBar({
           className="flex h-14 cursor-pointer w-full items-center justify-center gap-2 bg-primary px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
         >
           <Search size={14} className="shrink-0" />
-          <span className="truncate">Search</span>
+          <span className="truncate">{t("Search")}</span>
         </button>
       </div>
     </form>

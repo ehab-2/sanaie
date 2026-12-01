@@ -1,11 +1,13 @@
 import { CraftsmenGrid } from "@/components/common/client/CraftsmenGrid";
 import PageHeader from "@/components/common/PageHeader";
 import SearchBar from "@/components/common/client/SearchBar";
-import { craftsmen } from "@/data/craftsmen";
 import { governorate } from "@/data/governorates";
 import { trades } from "@/data/trades";
 import { CraftspeopleLoading } from "@/components/common/client/CraftspeopleLoading";
+import { searchCraftsmenPage } from "@/lib/queries/directory";
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { getCurrentUser } from "@/lib/auth/session";
 
 type CraftsPeopleSearchParams = Promise<{
   trade?: string | string[];
@@ -18,7 +20,11 @@ async function CraftsPeopleResults({
 }: {
   searchParams: CraftsPeopleSearchParams;
 }) {
+  await connection();
   const params = await searchParams;
+  const user = await getCurrentUser();
+  const excludeCraftsmanId =
+    user?.role === "CRAFTSMAN" ? user.craftsmanProfile?.id : undefined;
   const tradeParam = Array.isArray(params.trade)
     ? params.trade[0]
     : params.trade;
@@ -32,9 +38,6 @@ async function CraftsPeopleResults({
     governorateParam && governorateParam.trim().toLowerCase() !== "all"
       ? governorateParam.trim().toLowerCase()
       : "";
-  const governorateLabel = governorate.find(
-    (item) => item.slug === governorateSlug,
-  )?.label;
   const validTrade =
     !tradeQuery ||
     trades.some(
@@ -45,25 +48,18 @@ async function CraftsPeopleResults({
     !governorateSlug ||
     governorate.some((item) => item.slug === governorateSlug);
 
-  const filteredCraftsmen = craftsmen.filter((craftsman) => {
-    const matchesQuery =
-      !textQuery ||
-      craftsman.name.toLowerCase().includes(textQuery) ||
-      craftsman.tradeLabel.toLowerCase().includes(textQuery) ||
-      craftsman.trade.toLowerCase().includes(textQuery) ||
-      craftsman.about.toLowerCase().includes(textQuery);
-    const matchesTrade =
-      validTrade &&
-      (!tradeQuery ||
-        craftsman.trade.toLowerCase() === tradeQuery ||
-        craftsman.tradeLabel.toLowerCase() === tradeQuery);
-    const matchesGovernorate =
-      validGovernorate &&
-      (!governorateLabel ||
-        craftsman.governorate.toLowerCase() === governorateLabel.toLowerCase());
-
-    return matchesQuery && matchesTrade && matchesGovernorate;
-  });
+  const directoryFilters = {
+    trade: tradeQuery || undefined,
+    governorate: governorateSlug || undefined,
+    q: queryParam?.trim() || undefined,
+  };
+  const searchPage =
+    validTrade && validGovernorate
+      ? await searchCraftsmenPage(directoryFilters)
+      : { craftsmen: [], nextOffset: null };
+  const filteredCraftsmen = searchPage.craftsmen.filter(
+    (craftsman) => craftsman.id !== excludeCraftsmanId,
+  );
 
   return (
     <section className="scroll-mt-24">
@@ -95,7 +91,25 @@ async function CraftsPeopleResults({
       </div>
 
       <div className="mx-auto max-w-360 px-5 py-10 md:px-10 md:py-12">
-        <CraftsmenGrid craftsmen={filteredCraftsmen} />
+        <CraftsmenGrid
+          key={JSON.stringify([
+            tradeQuery,
+            governorateSlug,
+            textQuery,
+            searchPage.craftsmen.map((craftsman) => [
+              craftsman.id,
+              craftsman.name,
+              craftsman.tradeLabel,
+              craftsman.governorate,
+              craftsman.about,
+              craftsman.rating,
+              craftsman.reviewsCount,
+            ]),
+          ])}
+          craftsmen={filteredCraftsmen}
+          paginationFilters={directoryFilters}
+          nextOffset={searchPage.nextOffset}
+        />
       </div>
     </section>
   );

@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { craftsmen } from "@/data/craftsmen";
+import {
+  getCraftsmanProfileById,
+  getCraftsmanReviews,
+  getUserReviewForCraftsman,
+} from "@/lib/queries/directory";
 import CraftsmanProfileContent from "@/components/profile/CraftsmanProfileContent";
 import { LoadingPage } from "@/components/common/LoadingPage";
+import { getCurrentUser } from "@/lib/auth/session";
 
 type CraftsmanPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export function generateStaticParams() {
-  return craftsmen.map(({ id }) => ({ id }));
-}
-
 export async function generateMetadata({
   params,
 }: CraftsmanPageProps): Promise<Metadata> {
   const { id } = await params;
-  const craftsman = craftsmen.find((item) => item.id === id);
+  const craftsman = await getCraftsmanProfileById(id);
 
   if (!craftsman) {
     return { title: "Craftsman Not Found | Sanaie" };
@@ -30,14 +32,30 @@ export async function generateMetadata({
 }
 
 async function CraftsmanProfileRoute({ params }: CraftsmanPageProps) {
+  await connection();
   const { id } = await params;
-  const craftsman = craftsmen.find((item) => item.id === id);
+  const [craftsman, reviews, user] = await Promise.all([
+    getCraftsmanProfileById(id),
+    getCraftsmanReviews(id),
+    getCurrentUser(),
+  ]);
 
   if (!craftsman) {
     notFound();
   }
 
-  return <CraftsmanProfileContent craftsman={craftsman} />;
+  const userReview = user
+    ? await getUserReviewForCraftsman(user.id, id)
+    : null;
+
+  return (
+    <CraftsmanProfileContent
+      craftsman={craftsman}
+      reviews={reviews}
+      isSignedIn={user !== null}
+      userReview={userReview}
+    />
+  );
 }
 
 export default function CraftsmanProfile(props: CraftsmanPageProps) {

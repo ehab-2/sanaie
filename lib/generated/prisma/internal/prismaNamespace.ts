@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   CraftsmanProfile: 'CraftsmanProfile',
+  PublicRequestRateLimit: 'PublicRequestRateLimit',
   Review: 'Review',
   Complaint: 'Complaint',
   SupportRequest: 'SupportRequest',
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "craftsmanProfile" | "review" | "complaint" | "supportRequest" | "craftsmanPhoto"
+    modelProps: "user" | "craftsmanProfile" | "publicRequestRateLimit" | "review" | "complaint" | "supportRequest" | "craftsmanPhoto"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -567,6 +568,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CraftsmanProfileCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CraftsmanProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    PublicRequestRateLimit: {
+      payload: Prisma.$PublicRequestRateLimitPayload<ExtArgs>
+      fields: Prisma.PublicRequestRateLimitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PublicRequestRateLimitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PublicRequestRateLimitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>
+        }
+        findFirst: {
+          args: Prisma.PublicRequestRateLimitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PublicRequestRateLimitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>
+        }
+        findMany: {
+          args: Prisma.PublicRequestRateLimitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>[]
+        }
+        create: {
+          args: Prisma.PublicRequestRateLimitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>
+        }
+        createMany: {
+          args: Prisma.PublicRequestRateLimitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PublicRequestRateLimitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>[]
+        }
+        delete: {
+          args: Prisma.PublicRequestRateLimitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>
+        }
+        update: {
+          args: Prisma.PublicRequestRateLimitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>
+        }
+        deleteMany: {
+          args: Prisma.PublicRequestRateLimitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PublicRequestRateLimitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PublicRequestRateLimitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>[]
+        }
+        upsert: {
+          args: Prisma.PublicRequestRateLimitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicRequestRateLimitPayload>
+        }
+        aggregate: {
+          args: Prisma.PublicRequestRateLimitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePublicRequestRateLimit>
+        }
+        groupBy: {
+          args: Prisma.PublicRequestRateLimitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicRequestRateLimitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PublicRequestRateLimitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicRequestRateLimitCountAggregateOutputType> | number
         }
       }
     }
@@ -934,6 +1009,15 @@ export const CraftsmanProfileScalarFieldEnum = {
 export type CraftsmanProfileScalarFieldEnum = (typeof CraftsmanProfileScalarFieldEnum)[keyof typeof CraftsmanProfileScalarFieldEnum]
 
 
+export const PublicRequestRateLimitScalarFieldEnum = {
+  key: 'key',
+  count: 'count',
+  resetAt: 'resetAt'
+} as const
+
+export type PublicRequestRateLimitScalarFieldEnum = (typeof PublicRequestRateLimitScalarFieldEnum)[keyof typeof PublicRequestRateLimitScalarFieldEnum]
+
+
 export const ReviewScalarFieldEnum = {
   id: 'id',
   rating: 'rating',
@@ -1285,6 +1369,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   craftsmanProfile?: Prisma.CraftsmanProfileOmit
+  publicRequestRateLimit?: Prisma.PublicRequestRateLimitOmit
   review?: Prisma.ReviewOmit
   complaint?: Prisma.ComplaintOmit
   supportRequest?: Prisma.SupportRequestOmit

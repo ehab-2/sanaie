@@ -12,14 +12,14 @@ function Hero() {
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-8 sm:px-6 sm:py-10 md:px-10 md:py-12 lg:py-14">
         <div className={`mx-auto max-w-2xl text-center lg:mx-0 lg:max-w-[48%] xl:max-w-[52%] ${locale === "ar" ? "lg:text-right" : "lg:text-left"}`}>
-          <h1 className="font-heading text-[40px] font-bold leading-[1.05] tracking-[-0.03em] text-foreground md:text-5xl xl:text-6xl">
+          <h1 className="font-heading text-[40px] font-bold leading-[1.3] tracking-[-0.02em] text-foreground md:tracking-tighter md:text-5xl xl:text-[55px]">
             {t("Find trusted ")}
             <span className="text-primary">{t("craftspeople")}</span>
             {t(" for any job")}
             <span className="text-primary">.</span>
           </h1>
 
-          <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-lg sm:text-[15px] md:text-base lg:mx-0 xl:max-w-xl xl:text-lg">
+          <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-lg sm:text-[15px] md:text-base lg:mx-0 xl:max-w-xl xl:text-[17px]">
             {t("A vetted directory of plumbers, electricians, carpenters and technicians. Real portfolios, verified ratings and a direct line on WhatsApp.")}
           </p>
 

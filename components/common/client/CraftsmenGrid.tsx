@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Craftsman } from "@/types/craftsman";
+import { CraftsmanDirectoryEntry } from "@/types/craftsman";
 import { CraftsmanCard } from "./CraftsmanCard";
 import { CraftsmenGridSkeleton } from "./CraftsmenGridSkeleton";
 import { useLanguage } from "@/components/common/LanguageProvider";
@@ -14,7 +14,7 @@ type CraftsmanFilters = {
 };
 
 interface CraftsmenGridProps {
-  craftsmen: Craftsman[];
+  craftsmen: CraftsmanDirectoryEntry[];
   limit?: number;
   isLoading?: boolean;
   paginationFilters?: CraftsmanFilters;
@@ -29,9 +29,9 @@ export function CraftsmenGrid({
   nextOffset,
 }: CraftsmenGridProps) {
   const { t } = useLanguage();
-  const [additionalCraftsmen, setAdditionalCraftsmen] = useState<Craftsman[]>(
-    [],
-  );
+  const [additionalCraftsmen, setAdditionalCraftsmen] = useState<
+    CraftsmanDirectoryEntry[]
+  >([]);
   const [hasMore, setHasMore] = useState(nextOffset != null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState(false);

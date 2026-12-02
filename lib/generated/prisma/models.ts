@@ -10,6 +10,7 @@
  */
 export type * from './models/User'
 export type * from './models/CraftsmanProfile'
+export type * from './models/PublicRequestRateLimit'
 export type * from './models/Review'
 export type * from './models/Complaint'
 export type * from './models/SupportRequest'

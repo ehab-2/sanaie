@@ -67,6 +67,14 @@ model CraftsmanProfile {
   @@index([status])
 }
 
+model PublicRequestRateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
 /// User rating and comment on a craftsman, limited to one per user per craftsman.
 model Review {
   id          String           @id @default(uuid()) @db.Uuid

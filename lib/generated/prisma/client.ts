@@ -52,6 +52,11 @@ export type User = Prisma.UserModel
  */
 export type CraftsmanProfile = Prisma.CraftsmanProfileModel
 /**
+ * Model PublicRequestRateLimit
+ * 
+ */
+export type PublicRequestRateLimit = Prisma.PublicRequestRateLimitModel
+/**
  * Model Review
  * User rating and comment on a craftsman, limited to one per user per craftsman.
  */

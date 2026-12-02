@@ -1,8 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
 import { governorate } from "@/data/governorates";
 import { trades } from "@/data/trades";
 import { getCurrentUser } from "@/lib/auth/session";
+import { rateLimitPublicRequest } from "@/lib/security/rate-limit";
 import {
   CRAFTSMEN_PAGE_SIZE,
   searchCraftsmenPage,
@@ -24,6 +26,16 @@ export async function loadMoreCraftsmen(
   filters: CraftsmanDirectoryFilters,
   offset: number
 ) {
+  const rateLimit = await rateLimitPublicRequest(
+    "directory",
+    await headers()
+  );
+  if (!rateLimit.allowed) {
+    throw new Error(
+      `Too many directory requests. Try again in ${rateLimit.retryAfterSeconds} seconds.`
+    );
+  }
+
   if (
     !Number.isSafeInteger(offset) ||
     offset < 0 ||

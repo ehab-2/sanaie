@@ -3,7 +3,10 @@ import { governorate as governoratesList } from "@/data/governorates";
 import { trades as tradesList } from "@/data/trades";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { Application } from "@/types/application";
-import type { Craftsman } from "@/types/craftsman";
+import type {
+  Craftsman,
+  CraftsmanDirectoryEntry,
+} from "@/types/craftsman";
 
 function getInitials(name: string): string {
   return name
@@ -56,11 +59,25 @@ const craftsmanWithDetailsArgs = {
   },
 } satisfies Prisma.CraftsmanProfileDefaultArgs;
 
+const craftsmanWithDirectoryDetailsArgs = {
+  ...craftsmanWithDetailsArgs,
+  omit: {
+    phone: true,
+    whatsapp: true,
+  },
+} satisfies Prisma.CraftsmanProfileDefaultArgs;
+
 type CraftsmanWithDetails = Prisma.CraftsmanProfileGetPayload<
   typeof craftsmanWithDetailsArgs
 >;
 
-function toCraftsmanDto(profile: CraftsmanWithDetails): Craftsman {
+type CraftsmanWithDirectoryDetails = Prisma.CraftsmanProfileGetPayload<
+  typeof craftsmanWithDirectoryDetailsArgs
+>;
+
+function toCraftsmanDirectoryEntry(
+  profile: CraftsmanWithDirectoryDetails
+): CraftsmanDirectoryEntry {
   const reviewsCount = profile.reviews.length;
   const ratingSum = profile.reviews.reduce((sum, r) => sum + r.rating, 0);
   const rating =
@@ -80,6 +97,12 @@ function toCraftsmanDto(profile: CraftsmanWithDetails): Craftsman {
     reviewsCount,
     about: profile.bio,
     selectedWork: profile.photos.map((photo) => photo.url),
+  };
+}
+
+function toCraftsmanDto(profile: CraftsmanWithDetails): Craftsman {
+  return {
+    ...toCraftsmanDirectoryEntry(profile),
     whatsapp: profile.whatsapp,
     phone: profile.phone,
   };
@@ -97,7 +120,7 @@ export type CraftsmanDirectoryFilters = {
 export async function findApprovedCraftsmen(
   filters: CraftsmanDirectoryFilters = {},
   pagination?: { skip: number; take: number }
-): Promise<Craftsman[]> {
+): Promise<CraftsmanDirectoryEntry[]> {
   const tradeFilter = filters.trade?.trim().toLowerCase();
   const govFilter = filters.governorate?.trim().toLowerCase();
   const textQuery = filters.q?.trim();
@@ -132,12 +155,12 @@ export async function findApprovedCraftsmen(
 
   const profiles = await prisma.craftsmanProfile.findMany({
     where,
-    ...craftsmanWithDetailsArgs,
+    ...craftsmanWithDirectoryDetailsArgs,
     ...(pagination ? { skip: pagination.skip, take: pagination.take } : {}),
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
 
-  return profiles.map(toCraftsmanDto);
+  return profiles.map(toCraftsmanDirectoryEntry);
 }
 
 /**
@@ -145,14 +168,14 @@ export async function findApprovedCraftsmen(
  */
 export async function findTrustedCraftsmen(
   limit = 6
-): Promise<Craftsman[]> {
+): Promise<CraftsmanDirectoryEntry[]> {
   const profiles = await prisma.craftsmanProfile.findMany({
     where: { status: "APPROVED" },
-    ...craftsmanWithDetailsArgs,
+    ...craftsmanWithDirectoryDetailsArgs,
   });
 
   return profiles
-    .map(toCraftsmanDto)
+    .map(toCraftsmanDirectoryEntry)
     .sort((a, b) => {
       if (b.rating !== a.rating) return b.rating - a.rating;
       return b.reviewsCount - a.reviewsCount;

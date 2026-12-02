@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   CraftsmanProfile: 'CraftsmanProfile',
+  PublicRequestRateLimit: 'PublicRequestRateLimit',
   Review: 'Review',
   Complaint: 'Complaint',
   SupportRequest: 'SupportRequest',
@@ -102,6 +103,15 @@ export const CraftsmanProfileScalarFieldEnum = {
 } as const
 
 export type CraftsmanProfileScalarFieldEnum = (typeof CraftsmanProfileScalarFieldEnum)[keyof typeof CraftsmanProfileScalarFieldEnum]
+
+
+export const PublicRequestRateLimitScalarFieldEnum = {
+  key: 'key',
+  count: 'count',
+  resetAt: 'resetAt'
+} as const
+
+export type PublicRequestRateLimitScalarFieldEnum = (typeof PublicRequestRateLimitScalarFieldEnum)[keyof typeof PublicRequestRateLimitScalarFieldEnum]
 
 
 export const ReviewScalarFieldEnum = {

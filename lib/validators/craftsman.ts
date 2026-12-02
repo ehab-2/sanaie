@@ -17,6 +17,7 @@ export type JoinFieldErrors = {
   trade?: string;
   governorate?: string;
   whatsapp?: string;
+  publicWhatsAppConsent?: string;
   yearsExp?: string;
   bio?: string;
   photos?: string;
@@ -42,7 +43,7 @@ export const workPhotoSchema = z
     "Each photo must be 5MB or smaller."
   );
 
-export const joinApplicationSchema = z.object({
+const craftsmanApplicationFieldsSchema = z.object({
   trade: z
     .string()
     .trim()
@@ -94,13 +95,24 @@ export const joinApplicationSchema = z.object({
     .default([]),
 });
 
-export const craftsmanProfileUpdateSchema = joinApplicationSchema.extend({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Name must be at least 2 characters.")
-    .max(100, "Name must be 100 characters or fewer."),
-});
+export const joinApplicationSchema =
+  craftsmanApplicationFieldsSchema.extend({
+    publicWhatsAppConsent: z
+      .boolean()
+      .refine(
+        (consented) => consented,
+        "You must consent to displaying your WhatsApp number publicly."
+      ),
+  });
+
+export const craftsmanProfileUpdateSchema =
+  craftsmanApplicationFieldsSchema.extend({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Name must be at least 2 characters.")
+      .max(100, "Name must be 100 characters or fewer."),
+  });
 
 export type JoinApplicationInput = z.infer<typeof joinApplicationSchema>;
 export type CraftsmanProfileUpdateInput = z.infer<
@@ -111,6 +123,7 @@ export function validateJoinApplicationInput(values: {
   trade: string;
   governorate: string;
   whatsapp: string;
+  publicWhatsAppConsent: boolean;
   yearsExp: string;
   bio: string;
   photos?: File[];

@@ -133,6 +133,8 @@ export async function submitCraftsmanApplication(
   const trade = getStringField(formData, "trade");
   const governorate = getStringField(formData, "governorate");
   const whatsapp = getStringField(formData, "whatsapp");
+  const publicWhatsAppConsent =
+    formData.get("publicWhatsAppConsent") === "true";
   const yearsExp = getStringField(formData, "yearsExp");
   const bio = getStringField(formData, "bio");
   const photos = formData
@@ -143,6 +145,7 @@ export async function submitCraftsmanApplication(
     trade,
     governorate,
     whatsapp,
+    publicWhatsAppConsent,
     yearsExp,
     bio,
     photos,

@@ -33,6 +33,7 @@ function JoinForm() {
   const [trade, setTrade] = useState("plumbing");
   const [selectedGovernorate, setSelectedGovernorate] = useState("cairo");
   const [whatsapp, setWhatsapp] = useState("");
+  const [publicWhatsAppConsent, setPublicWhatsAppConsent] = useState(false);
   const [yearsExp, setYearsExp] = useState("");
   const [bio, setBio] = useState("");
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
@@ -100,6 +101,7 @@ function JoinForm() {
       trade,
       governorate: selectedGovernorate,
       whatsapp,
+      publicWhatsAppConsent,
       yearsExp,
       bio,
       photos: photos.map((item) => item.file),
@@ -115,6 +117,10 @@ function JoinForm() {
     formData.set("trade", trade);
     formData.set("governorate", selectedGovernorate);
     formData.set("whatsapp", whatsapp);
+    formData.set(
+      "publicWhatsAppConsent",
+      String(publicWhatsAppConsent)
+    );
     formData.set("yearsExp", yearsExp);
     formData.set("bio", bio);
     for (const item of photos) {
@@ -131,6 +137,7 @@ function JoinForm() {
         photos.forEach((item) => URL.revokeObjectURL(item.previewUrl));
         setPhotos([]);
         setWhatsapp("");
+        setPublicWhatsAppConsent(false);
         setYearsExp("");
         setBio("");
       }
@@ -272,6 +279,47 @@ function JoinForm() {
           ) : (
             <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               {t("INCLUDE THE COUNTRY CODE, E.G. 201001234567")}
+            </p>
+          )}
+        </div>
+
+        <div className="sm:col-span-2">
+          <label
+            htmlFor="join-whatsapp-consent"
+            className="flex items-start gap-3 text-sm text-foreground"
+          >
+            <input
+              id="join-whatsapp-consent"
+              name="publicWhatsAppConsent"
+              type="checkbox"
+              checked={publicWhatsAppConsent}
+              onChange={(event) => {
+                setPublicWhatsAppConsent(event.target.checked);
+                setFieldErrors((previous) => ({
+                  ...previous,
+                  publicWhatsAppConsent: undefined,
+                }));
+              }}
+              aria-invalid={Boolean(fieldErrors.publicWhatsAppConsent)}
+              aria-describedby={
+                fieldErrors.publicWhatsAppConsent
+                  ? "join-whatsapp-consent-error"
+                  : undefined
+              }
+              className="mt-1 size-4 shrink-0 accent-primary"
+            />
+            <span>
+              {t(
+                "I understand and agree that my WhatsApp number will be visible on my approved public profile and may receive unsolicited messages."
+              )}
+            </span>
+          </label>
+          {fieldErrors.publicWhatsAppConsent && (
+            <p
+              id="join-whatsapp-consent-error"
+              className="mt-1.5 text-xs text-destructive"
+            >
+              {t(fieldErrors.publicWhatsAppConsent)}
             </p>
           )}
         </div>

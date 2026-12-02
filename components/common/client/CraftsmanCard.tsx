@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { MapPin, Star } from "lucide-react";
-import { Craftsman } from "@/types/craftsman";
+import { CraftsmanDirectoryEntry } from "@/types/craftsman";
 import { useLanguage } from "@/components/common/LanguageProvider";
 
 type Props = {
-  craftsman: Craftsman;
+  craftsman: CraftsmanDirectoryEntry;
   index?: number;
 }
 

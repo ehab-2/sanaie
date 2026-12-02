@@ -15,3 +15,8 @@ export type Craftsman = {
   whatsapp: string;
   phone: string;
 }
+
+export type CraftsmanDirectoryEntry = Omit<
+  Craftsman,
+  "phone" | "whatsapp"
+>;

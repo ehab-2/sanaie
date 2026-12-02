@@ -13,14 +13,17 @@ import {
   findUserReviewForCraftsman,
   findVisibleReviewsByCraftsmanId,
 } from "@/lib/repositories/review.repo";
-import type { Craftsman } from "@/types/craftsman";
+import type {
+  Craftsman,
+  CraftsmanDirectoryEntry,
+} from "@/types/craftsman";
 import type { Review, ReviewDraft } from "@/types/review";
 
 export const PUBLIC_CRAFTSMEN_CACHE_TAG = "public-craftsmen";
 export const CRAFTSMEN_PAGE_SIZE = 12;
 
 export type CraftsmenDirectoryPage = {
-  craftsmen: Craftsman[];
+  craftsmen: CraftsmanDirectoryEntry[];
   nextOffset: number | null;
 };
 
@@ -37,7 +40,7 @@ export function craftsmanReviewsCacheTag(id: string): string {
  */
 export async function getTrustedCraftsmen(
   limit = 6
-): Promise<Craftsman[]> {
+): Promise<CraftsmanDirectoryEntry[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(PUBLIC_CRAFTSMEN_CACHE_TAG);
@@ -74,7 +77,7 @@ export async function searchCraftsmenPage(
 async function getCachedApprovedCraftsmenPage(
   filters: Pick<CraftsmanDirectoryFilters, "trade" | "governorate">,
   pagination: { skip: number; take: number }
-): Promise<Craftsman[]> {
+): Promise<CraftsmanDirectoryEntry[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(PUBLIC_CRAFTSMEN_CACHE_TAG);

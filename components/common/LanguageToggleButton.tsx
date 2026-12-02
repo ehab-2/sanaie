@@ -23,7 +23,7 @@ export default function LanguageToggleButton({
       aria-label={t("Switch language to {language}", {
         language: locale === "ar" ? "English" : "Arabic",
       })}
-      className={className}
+      className={`${className} cursor-pointer`}
     >
       {locale === "ar" ? "English" : "العربية"}
     </button>

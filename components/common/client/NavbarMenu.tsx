@@ -38,8 +38,8 @@ function SignOutForm({
         type="submit"
         className={
           mobile
-            ? `${mobileLinkClass} w-full`
-            : desktopLinkClass
+            ? `${mobileLinkClass} w-full cursor-pointer`
+            : `${desktopLinkClass} cursor-pointer`
         }
       >
         {label}

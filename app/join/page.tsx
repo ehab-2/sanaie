@@ -10,7 +10,7 @@ export function JoinPage() {
           <PageHeader
             title={"Join as a craftsman"}
             subTitle={
-              "Tell us about your trade and your work. Verified applications get a public profile with your portfolio and a direct WhatsApp button."
+              "Tell us about your trade and your work. Approved profiles are public and include your WhatsApp number."
             }
           />
         </div>

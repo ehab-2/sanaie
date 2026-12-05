@@ -44,6 +44,7 @@ function Hero() {
           alt=""
           width={500}
           height={500}
+          loading="eager"
           className="relative h-auto w-full max-w-120"
         />
       </div>

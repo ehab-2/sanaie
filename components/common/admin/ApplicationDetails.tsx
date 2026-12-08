@@ -25,16 +25,17 @@ function formatDate(date: string, locale: "ar" | "en") {
 
 function ApplicationDetails({
   application,
-  isPending = false,
+  pendingDecision = null,
   onClose,
   onReview,
 }: {
   application: Application;
-  isPending?: boolean;
+  pendingDecision?: "approve" | "reject" | null;
   onClose: () => void;
   onReview: (id: string, decision: "approve" | "reject") => void;
 }) {
   const { locale, t } = useLanguage();
+  const isPending = pendingDecision !== null;
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const visiblePhotos = showAllPhotos
     ? application.photos
@@ -43,7 +44,9 @@ function ApplicationDetails({
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/55"
-      onClick={onClose}
+      onClick={() => {
+        if (!isPending) onClose();
+      }}
     >
       <aside
         role="dialog"
@@ -55,6 +58,7 @@ function ApplicationDetails({
         <header className="relative border-b border-border px-6 pb-5 pt-5">
           <button
             type="button"
+            disabled={isPending}
             onClick={onClose}
             aria-label={t("Close application details")}
             className="absolute end-3 top-3 inline-flex h-6 w-6 items-center justify-center rounded-md border border-primary text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
@@ -137,8 +141,9 @@ function ApplicationDetails({
               {application.photos.length > 4 && (
                 <button
                   type="button"
+                  disabled={isPending}
                   onClick={() => setShowAllPhotos((showing) => !showing)}
-                  className="font-mono text-[9px] uppercase tracking-[0.16em] cursor-pointer transition-colors hover:text-primary"
+                  className="cursor-pointer font-mono text-[9px] uppercase tracking-[0.16em] transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t(showAllPhotos ? "Show less" : "Show more")}
                 </button>
@@ -179,7 +184,9 @@ function ApplicationDetails({
             onClick={() => onReview(application.id, "approve")}
             className="h-9 cursor-pointer rounded-md bg-foreground font-mono text-[9px] uppercase tracking-[0.16em] text-background transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isPending ? t("Saving...") : t("Approve")}
+            {pendingDecision === "approve"
+              ? t("Approving...")
+              : t("Approve")}
           </button>
           <button
             type="button"
@@ -187,7 +194,9 @@ function ApplicationDetails({
             onClick={() => onReview(application.id, "reject")}
             className="h-9 cursor-pointer rounded-md border border-destructive font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isPending ? t("Saving...") : t("Reject")}
+            {pendingDecision === "reject"
+              ? t("Rejecting...")
+              : t("Reject")}
           </button>
         </footer>
       </aside>

@@ -8,6 +8,7 @@ import type {
   SupportRequestStatus,
 } from "@/types/support";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { toast } from "sonner";
 
 function formatDate(date: string, locale: "ar" | "en") {
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
@@ -52,16 +53,36 @@ function SupportInbox({
 
   function changeStatus(id: string, status: SupportRequestStatus) {
     startTransition(async () => {
-      updateOptimistic({ id, status });
-      const result = await setSupportRequestStatusAction(id, status);
-      if (!result.ok) {
-        setActionError(result.error ?? "Unable to update this request.");
-        router.refresh();
-        return;
-      }
+      try {
+        updateOptimistic({ id, status });
+        const result = await setSupportRequestStatusAction(id, status);
+        if (!result.ok) {
+          const errorMessage =
+            result.error ??
+            "Could not update support request. Please try again.";
+          setActionError(errorMessage);
+          toast.error(t(errorMessage));
+          router.refresh();
+          return;
+        }
 
-      setActionError(null);
-      router.refresh();
+        setActionError(null);
+        toast.success(
+          t(
+            status === "resolved"
+              ? "Support request resolved."
+              : "Support request reopened.",
+          ),
+        );
+        router.refresh();
+      } catch (error) {
+        console.error("Failed to update support request.", error);
+        const errorMessage =
+          "Could not update support request. Please try again.";
+        setActionError(errorMessage);
+        toast.error(t(errorMessage));
+        router.refresh();
+      }
     });
   }
 

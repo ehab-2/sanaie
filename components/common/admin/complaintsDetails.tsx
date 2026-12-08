@@ -17,24 +17,27 @@ function formatDate(date: string, locale: "ar" | "en") {
 
 type ComplaintsDetailsProps = {
   complaint: AdminComplaint;
-  isPending?: boolean;
+  pendingAction?: ComplaintResolutionAction | null;
   onClose: () => void;
   onResolve: (id: string, action: ComplaintResolutionAction) => void;
 };
 
 function ComplaintsDetails({
   complaint,
-  isPending = false,
+  pendingAction = null,
   onClose,
   onResolve,
 }: ComplaintsDetailsProps) {
   const { locale, t } = useLanguage();
+  const isPending = pendingAction !== null;
   const isResolved = complaint.status === "resolved";
 
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/55"
-      onClick={onClose}
+      onClick={() => {
+        if (!isPending) onClose();
+      }}
     >
       <aside
         role="dialog"
@@ -46,6 +49,7 @@ function ComplaintsDetails({
         <header className="relative border-b border-border px-6 pb-5 pt-5">
           <button
             type="button"
+            disabled={isPending}
             onClick={onClose}
             aria-label={t("Close complaint details")}
             className="absolute end-3 top-3 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-primary text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
@@ -121,7 +125,7 @@ function ComplaintsDetails({
                 onClick={() => onResolve(complaint.id, "dismiss")}
                 className="h-9 cursor-pointer rounded-md border border-border font-mono text-[9px] uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-accent-foreground hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isPending ? t("Saving...") : t("Dismiss")}
+                {pendingAction === "dismiss" ? t("Dismissing...") : t("Dismiss")}
               </button>
               <button
                 type="button"
@@ -129,7 +133,9 @@ function ComplaintsDetails({
                 onClick={() => onResolve(complaint.id, "suspend")}
                 className="h-9 cursor-pointer rounded-md border border-destructive font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isPending ? t("Saving...") : t("Suspend Craftsman")}
+                {pendingAction === "suspend"
+                  ? t("Suspending...")
+                  : t("Suspend Craftsman")}
               </button>
             </div>
           )}

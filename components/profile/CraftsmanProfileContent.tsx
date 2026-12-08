@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   BadgeCheck,
   MapPin,
@@ -11,10 +12,12 @@ import {
 } from "lucide-react";
 import type { Craftsman } from "@/types/craftsman";
 import type { Review, ReviewDraft } from "@/types/review";
+import type { CraftsmanSuspensionComplaints } from "@/lib/repositories/complaint.repo";
 import ProfileFeedbackActions from "./ProfileFeedbackActions";
 import CraftsmanProfileOwnerActions from "./CraftsmanProfileOwnerActions";
 import type { CraftsmanProfileEditorData } from "./CraftsmanProfileEditor";
 import CraftsmanReviews from "./CraftsmanReviews";
+import SuspensionComplaintsDialog from "./SuspensionComplaintsDialog";
 import { useLanguage } from "@/components/common/LanguageProvider";
 
 type CraftsmanProfileContentProps =
@@ -23,6 +26,7 @@ type CraftsmanProfileContentProps =
       craftsman: Craftsman;
       reviews: Review[];
       editableProfile: CraftsmanProfileEditorData;
+      suspensionComplaints?: CraftsmanSuspensionComplaints;
     }
   | {
       mode?: "public";
@@ -42,19 +46,60 @@ export default function CraftsmanProfileContent(
     reviews.reduce((total, review) => total + review.rating, 0) /
     (reviews.length || 1);
 
+  const isOwnerSuspended =
+    props.mode === "owner" && craftsman.status === "suspended";
+  const suspensionComplaints =
+    props.mode === "owner" ? props.suspensionComplaints : undefined;
+
   return (
     <main className="mx-auto w-full max-w-320 flex-1 px-5 py-8 md:px-10 md:py-12">
-      <Link
-        href={
-          props.mode === "owner"
-            ? `/craftspeople/craftsman/${craftsman.id}`
-            : "/craftspeople"
-        }
-        className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft size={14} className="rtl:-scale-x-100" />
-        {t(props.mode === "owner" ? "View public profile" : "All craftspeople")}
-      </Link>
+      {props.mode !== "owner" && (
+        <Link
+          href="/craftspeople"
+          className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft size={14} className="rtl:-scale-x-100" />
+          {t("All craftspeople")}
+        </Link>
+      )}
+
+      {isOwnerSuspended && (
+        <div
+          role="alert"
+          className="mt-6 flex flex-col justify-between gap-4 rounded-md border border-destructive/40 bg-destructive/10 p-5 sm:flex-row sm:items-center sm:p-6"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle
+              size={18}
+              className="mt-0.5 shrink-0 text-destructive"
+              aria-hidden="true"
+            />
+            <div className="space-y-1">
+              <h2 className="font-heading text-base font-medium text-destructive">
+                {t("Your craftsman profile is suspended")}
+              </h2>
+              <p className="text-sm leading-relaxed text-foreground/90">
+                {t(
+                  "Your profile is currently hidden from the public craftspeople list. If you believe this is a mistake or want to appeal, you can send a complaint to support."
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {suspensionComplaints && suspensionComplaints.totalCount > 0 && (
+              <SuspensionComplaintsDialog
+                suspensionComplaints={suspensionComplaints}
+              />
+            )}
+            <Link
+              href="/support"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-destructive bg-background px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground"
+            >
+              {t("Send complaint to support")}
+            </Link>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 grid overflow-hidden rounded-md border border-border bg-card lg:grid-cols-[0.85fr_1.15fr]">
         <section className="border-b border-border p-6 sm:p-8 lg:border-e lg:border-b-0">

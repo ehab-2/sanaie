@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { login, signUp, type AuthActionState } from "@/lib/actions/auth";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 type AuthFormProps = {
   mode: "login" | "signup";
@@ -15,16 +17,52 @@ const initialState: AuthActionState = {};
 
 export default function AuthForm({ mode, returnTo }: AuthFormProps) {
   const { t } = useLanguage();
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const isSignUp = mode === "signup";
+  const hasNavigated = useRef(false);
 
+  const authAction = useCallback(
+    async (previousState: AuthActionState, formData: FormData) => {
+      try {
+        const result = await (isSignUp ? signUp : login)(
+          previousState,
+          formData,
+        );
+        if (result.error) {
+          toast.error(t(result.error));
+        } else if (result.fieldErrors) {
+          toast.error(t("Please correct the highlighted fields."));
+        } else if (result.message) {
+          toast.success(t(result.message));
+        } else if (result.redirectTo) {
+          toast.success(
+            t(isSignUp ? "Account created successfully." : "Login successful."),
+          );
+        }
+        return result;
+      } catch (error) {
+        console.error("Authentication request failed.", error);
+        const errorMessage = "Something went wrong. Please try again.";
+        toast.error(t(errorMessage));
+        return { error: errorMessage };
+      }
+    },
+    [isSignUp, t],
+  );
   const [state, formAction, isPending] = useActionState(
-    isSignUp ? signUp : login,
+    authAction,
     initialState
   );
+
+  useEffect(() => {
+    if (!state.redirectTo || hasNavigated.current) return;
+    hasNavigated.current = true;
+    router.replace(state.redirectTo);
+  }, [router, state.redirectTo]);
 
   return (
     <form

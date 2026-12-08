@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
@@ -17,8 +17,27 @@ export default function SupportRequestForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const supportAction = useCallback(
+    async (previousState: SupportFormState, formData: FormData) => {
+      try {
+        const result = await submitSupportRequest(previousState, formData);
+        if (result.message) {
+          setName("");
+          setEmail("");
+          setMessage("");
+        }
+        return result;
+      } catch (error) {
+        console.error("Failed to submit support request.", error);
+        const errorMessage =
+          "Could not submit your support request. Please try again.";
+        return { error: errorMessage };
+      }
+    },
+    [],
+  );
   const [state, formAction, isPending] = useActionState(
-    submitSupportRequest,
+    supportAction,
     initialState,
   );
 

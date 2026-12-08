@@ -13,6 +13,59 @@ const complaintReasonLabels: Record<string, string> = {
   other: "Other",
 };
 
+export type CraftsmanSuspensionComplaint = {
+  id: string;
+  reason: string;
+  details: string;
+  createdAt: string;
+};
+
+export type CraftsmanSuspensionComplaints = {
+  complaints: CraftsmanSuspensionComplaint[];
+  totalCount: number;
+};
+
+/**
+ * Lists up to `limit` resolved customer complaints for a craftsman plus the total count.
+ */
+export async function findResolvedComplaintsForCraftsman(
+  craftsmanId: string,
+  limit = 4
+): Promise<CraftsmanSuspensionComplaints> {
+  const [rows, totalCount] = await Promise.all([
+    prisma.complaint.findMany({
+      where: {
+        craftsmanId,
+        status: "RESOLVED",
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      select: {
+        id: true,
+        reason: true,
+        details: true,
+        createdAt: true,
+      },
+    }),
+    prisma.complaint.count({
+      where: {
+        craftsmanId,
+        status: "RESOLVED",
+      },
+    }),
+  ]);
+
+  return {
+    complaints: rows.map((row) => ({
+      id: row.id,
+      reason: complaintReasonLabels[row.reason] ?? row.reason,
+      details: row.details,
+      createdAt: row.createdAt.toISOString().slice(0, 10),
+    })),
+    totalCount,
+  };
+}
+
 /**
  * Lists all complaints for the admin moderation table, newest first.
  */

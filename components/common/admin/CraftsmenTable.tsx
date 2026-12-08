@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,6 +8,7 @@ import { Star } from "lucide-react";
 import { toggleCraftsmanSuspensionAction } from "@/lib/actions/admin";
 import type { Craftsman } from "@/types/craftsman";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { toast } from "sonner";
 
 function CraftsmenTable({
   initialCraftsmen,
@@ -16,32 +17,40 @@ function CraftsmenTable({
 }) {
   const router = useRouter();
   const { t } = useLanguage();
-  const [craftsmen, updateOptimistic] = useOptimistic(
-    initialCraftsmen,
-    (
-      current,
-      update: { id: string; nextStatus: "APPROVED" | "SUSPENDED" },
-    ) =>
-      current.map((item) =>
-        item.id === update.id
-          ? {
-              ...item,
-              status: update.nextStatus === "SUSPENDED" ? "suspended" : "active",
-            }
-          : item,
-      ),
-  );
-  const [isPending, startTransition] = useTransition();
+  const [pendingChange, setPendingChange] = useState<{
+    id: string;
+    nextStatus: "APPROVED" | "SUSPENDED";
+  } | null>(null);
 
-  function handleStatusChange(
+  async function handleStatusChange(
     id: string,
     nextStatus: "APPROVED" | "SUSPENDED",
   ) {
-    startTransition(async () => {
-      updateOptimistic({ id, nextStatus });
-      await toggleCraftsmanSuspensionAction(id, nextStatus);
+    if (pendingChange) return;
+    setPendingChange({ id, nextStatus });
+    try {
+      const result = await toggleCraftsmanSuspensionAction(id, nextStatus);
+      if (!result.ok) {
+        toast.error(
+          t(result.error ?? "Could not update craftsman status. Please try again."),
+        );
+        return;
+      }
+
+      toast.success(
+        t(
+          nextStatus === "SUSPENDED"
+            ? "Craftsman suspended."
+            : "Craftsman reactivated.",
+        ),
+      );
       router.refresh();
-    });
+    } catch (error) {
+      console.error("Failed to update craftsman status.", error);
+      toast.error(t("Could not update craftsman status. Please try again."));
+    } finally {
+      setPendingChange(null);
+    }
   }
 
   return (
@@ -78,7 +87,7 @@ function CraftsmenTable({
           </tr>
         </thead>
         <tbody>
-          {craftsmen.map((craftsman) => (
+          {initialCraftsmen.map((craftsman) => (
             <tr
               key={craftsman.id}
               className="border-b border-border last:border-b-0"
@@ -138,20 +147,24 @@ function CraftsmenTable({
                 {craftsman.status === "active" ? (
                   <button
                     type="button"
-                    disabled={isPending}
+                    disabled={pendingChange !== null}
                     onClick={() => handleStatusChange(craftsman.id, "SUSPENDED")}
                     className="h-9 cursor-pointer rounded-md border border-destructive px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {t("Suspend")}
+                    {pendingChange?.id === craftsman.id
+                      ? t("Suspending...")
+                      : t("Suspend")}
                   </button>
                 ) : (
                   <button
                     type="button"
-                    disabled={isPending}
+                    disabled={pendingChange !== null}
                     onClick={() => handleStatusChange(craftsman.id, "APPROVED")}
                     className="h-9 cursor-pointer rounded-md bg-foreground px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-background transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {t("Reactivate")}
+                    {pendingChange?.id === craftsman.id
+                      ? t("Reactivating...")
+                      : t("Reactivate")}
                   </button>
                 )}
               </td>

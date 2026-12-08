@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import {
   findUserById,
   userExistsByEmail,
@@ -19,6 +18,7 @@ export type AuthActionState = {
   message?: string;
   fieldErrors?: AuthFieldErrors;
   supportRequired?: boolean;
+  redirectTo?: string;
 };
 
 function getStringField(formData: FormData, key: string): string {
@@ -99,7 +99,7 @@ export async function signUp(
   }
 
   revalidatePath("/", "layout");
-  redirect(returnTo === "/join" ? "/join" : "/");
+  return { redirectTo: returnTo === "/join" ? "/join" : "/" };
 }
 
 export async function login(
@@ -151,12 +151,16 @@ export async function login(
   }
 
   revalidatePath("/", "layout");
-  redirect(dbUser.role === "ADMIN" ? "/dashboard" : "/");
+  return { redirectTo: dbUser.role === "ADMIN" ? "/dashboard" : "/" };
 }
 
-export async function logout(): Promise<void> {
+export async function logout(): Promise<{ ok: boolean; error?: string }> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    return { ok: false, error: "Could not sign out. Please try again." };
+  }
+
   revalidatePath("/", "layout");
-  redirect("/");
+  return { ok: true };
 }

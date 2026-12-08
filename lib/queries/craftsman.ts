@@ -1,4 +1,8 @@
 import { getCurrentUser } from "@/lib/auth/session";
+import {
+  findResolvedComplaintsForCraftsman,
+  type CraftsmanSuspensionComplaints,
+} from "@/lib/repositories/complaint.repo";
 import { findCraftsmanProfileByUserId } from "@/lib/repositories/craftsman.repo";
 
 /**
@@ -9,4 +13,13 @@ export async function getMyCraftsmanProfile() {
   if (!user) return null;
 
   return findCraftsmanProfileByUserId(user.id);
+}
+
+/**
+ * Returns up to 4 resolved customer complaints against the signed-in craftsman.
+ */
+export async function getMySuspensionComplaints(
+  craftsmanId: string
+): Promise<CraftsmanSuspensionComplaints> {
+  return findResolvedComplaintsForCraftsman(craftsmanId, 4);
 }

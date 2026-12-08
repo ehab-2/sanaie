@@ -22,6 +22,7 @@ import {
   type JoinFieldErrors,
 } from "@/lib/validators/craftsman";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { toast } from "sonner";
 
 type PhotoPreview = {
   file: File;
@@ -110,6 +111,7 @@ function JoinForm() {
     setFieldErrors(errors);
     setActionState({});
     if (Object.keys(errors).length > 0) {
+      toast.error(t("Please correct the highlighted fields."));
       return;
     }
 
@@ -128,18 +130,37 @@ function JoinForm() {
     }
 
     startTransition(async () => {
-      const result = await submitCraftsmanApplication({}, formData);
-      setActionState(result);
-      if (result.fieldErrors) {
-        setFieldErrors(result.fieldErrors);
-      }
-      if (result.ok) {
-        photos.forEach((item) => URL.revokeObjectURL(item.previewUrl));
-        setPhotos([]);
-        setWhatsapp("");
-        setPublicWhatsAppConsent(false);
-        setYearsExp("");
-        setBio("");
+      try {
+        const result = await submitCraftsmanApplication({}, formData);
+        setActionState(result);
+        if (result.fieldErrors) {
+          setFieldErrors(result.fieldErrors);
+        }
+        if (result.error) {
+          toast.error(t(result.error));
+        } else if (result.fieldErrors) {
+          toast.error(t("Please correct the highlighted fields."));
+        }
+        if (result.ok) {
+          toast.success(
+            t(
+              result.message ??
+                "Application submitted. Our team will review your profile shortly.",
+            ),
+          );
+          photos.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+          setPhotos([]);
+          setWhatsapp("");
+          setPublicWhatsAppConsent(false);
+          setYearsExp("");
+          setBio("");
+        }
+      } catch (error) {
+        console.error("Failed to submit craftsman application.", error);
+        const errorMessage =
+          "Could not submit your application. Please try again.";
+        setActionState({ error: errorMessage });
+        toast.error(t(errorMessage));
       }
     });
   }

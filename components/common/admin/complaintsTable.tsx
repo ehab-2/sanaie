@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { resolveComplaintAction } from "@/lib/actions/admin";
 import type {
@@ -10,6 +10,7 @@ import type {
 } from "@/types/complaint";
 import ComplaintsDetails from "./complaintsDetails";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { toast } from "sonner";
 
 function formatDate(date: string, locale: "ar" | "en") {
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
@@ -26,24 +27,22 @@ function ComplaintsTable({
 }) {
   const router = useRouter();
   const { locale, t } = useLanguage();
-  const [complaints, resolveOptimistic] = useOptimistic(
-    initialComplaints,
-    (current, resolvedId: string) =>
-      current.map((complaint) =>
-        complaint.id === resolvedId
-          ? { ...complaint, status: "resolved" }
-          : complaint,
-      ),
-  );
   const [activeTab, setActiveTab] = useState<ComplaintStatus>("new");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<{
+    id: string;
+    action: ComplaintResolutionAction;
+  } | null>(null);
 
-  const newCount = complaints.filter((c) => c.status === "new").length;
-  const resolvedCount = complaints.filter((c) => c.status === "resolved").length;
-  const visibleComplaints = complaints.filter((c) => c.status === activeTab);
+  const newCount = initialComplaints.filter((c) => c.status === "new").length;
+  const resolvedCount = initialComplaints.filter(
+    (c) => c.status === "resolved",
+  ).length;
+  const visibleComplaints = initialComplaints.filter(
+    (c) => c.status === activeTab,
+  );
 
-  const selectedComplaint = complaints.find(
+  const selectedComplaint = initialComplaints.find(
     (complaint) => complaint.id === selectedId,
   );
 
@@ -51,20 +50,42 @@ function ComplaintsTable({
     if (!selectedComplaint) return;
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setSelectedId(null);
+      if (event.key === "Escape" && !pendingAction) setSelectedId(null);
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedComplaint]);
+  }, [pendingAction, selectedComplaint]);
 
-  function handleResolve(id: string, action: ComplaintResolutionAction) {
-    startTransition(async () => {
-      resolveOptimistic(id);
-      await resolveComplaintAction(id, action);
+  async function handleResolve(id: string, action: ComplaintResolutionAction) {
+    if (pendingAction) return;
+    setPendingAction({ id, action });
+    try {
+      const result = await resolveComplaintAction(id, action);
+      if (!result.ok) {
+        toast.error(
+          t(result.error ?? "Could not resolve complaint. Please try again."),
+        );
+        return;
+      }
+
+      toast.success(
+        t(
+          action === "dismiss"
+            ? "Complaint dismissed."
+            : action === "suspend"
+              ? "Craftsman suspended after complaint."
+              : "Review hidden.",
+        ),
+      );
       setSelectedId(null);
       router.refresh();
-    });
+    } catch (error) {
+      console.error("Failed to resolve complaint.", error);
+      toast.error(t("Could not resolve complaint. Please try again."));
+    } finally {
+      setPendingAction(null);
+    }
   }
 
   return (
@@ -169,7 +190,11 @@ function ComplaintsTable({
         <ComplaintsDetails
           key={selectedComplaint.id}
           complaint={selectedComplaint}
-          isPending={isPending}
+          pendingAction={
+            pendingAction?.id === selectedComplaint.id
+              ? pendingAction.action
+              : null
+          }
           onClose={() => setSelectedId(null)}
           onResolve={handleResolve}
         />

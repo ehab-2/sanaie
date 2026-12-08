@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { toast } from "sonner";
 
 type ExistingPhoto = {
   id: string;
@@ -155,7 +156,10 @@ export default function CraftsmanProfileEditor({
     }
 
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    if (Object.keys(errors).length > 0) {
+      toast.error(t("Please correct the highlighted fields."));
+      return;
+    }
 
     const formData = new FormData();
     formData.set("name", name);
@@ -170,17 +174,35 @@ export default function CraftsmanProfileEditor({
     newPhotos.forEach((photo) => formData.append("photos", photo.file));
 
     startTransition(async () => {
-      const result = await updateCraftsmanProfile({}, formData);
-      setActionState(result);
-      if (result.fieldErrors) {
-        setFieldErrors(result.fieldErrors);
-      }
-      if (result.ok && result.photos) {
-        newPhotos.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
-        setExistingPhotos(result.photos);
-        setNewPhotos([]);
-        router.refresh();
-        onSaved?.();
+      try {
+        const result = await updateCraftsmanProfile({}, formData);
+        setActionState(result);
+        if (result.fieldErrors) {
+          setFieldErrors(result.fieldErrors);
+        }
+        if (result.error) {
+          toast.error(t(result.error));
+        } else if (result.fieldErrors) {
+          toast.error(t("Please correct the highlighted fields."));
+        }
+        if (result.ok && result.photos) {
+          if (result.message?.includes("but some removed photos")) {
+            toast.warning(t(result.message));
+          } else {
+            toast.success(t(result.message ?? "Your profile was updated."));
+          }
+          newPhotos.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+          setExistingPhotos(result.photos);
+          setNewPhotos([]);
+          router.refresh();
+          onSaved?.();
+        }
+      } catch (error) {
+        console.error("Failed to update craftsman profile.", error);
+        const errorMessage =
+          "Your profile could not be updated. Please try again.";
+        setActionState({ error: errorMessage });
+        toast.error(t(errorMessage));
       }
     });
   }

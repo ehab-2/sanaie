@@ -1,13 +1,15 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { LoaderCircle, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { logout } from "@/lib/actions/auth";
 import type { Role } from "@/lib/generated/prisma/enums";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import LanguageToggleButton from "@/components/common/LanguageToggleButton";
+import { toast } from "sonner";
 
 type NavbarMenuProps = {
   role: Role | null;
@@ -28,21 +30,35 @@ const mobileLanguageClass =
 function SignOutForm({
   mobile,
   label,
+  isLoggingOut,
+  onSignOut,
 }: {
   mobile?: boolean;
   label: string;
+  isLoggingOut: boolean;
+  onSignOut: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  const { t } = useLanguage();
+
   return (
-    <form action={logout} className={mobile ? "w-full" : undefined}>
+    <form onSubmit={onSignOut} className={mobile ? "w-full" : undefined}>
       <button
         type="submit"
+        disabled={isLoggingOut}
         className={
           mobile
-            ? `${mobileLinkClass} w-full cursor-pointer`
-            : `${desktopLinkClass} cursor-pointer`
+            ? `${mobileLinkClass} w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60`
+            : `${desktopLinkClass} cursor-pointer disabled:cursor-not-allowed disabled:opacity-60`
         }
       >
-        {label}
+        {isLoggingOut ? (
+          <span className="inline-flex items-center gap-2">
+            <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+            {t("Logging out...")}
+          </span>
+        ) : (
+          label
+        )}
       </button>
     </form>
   );
@@ -53,10 +69,49 @@ export default function NavbarMenu({
   craftsmanProfileId,
 }: NavbarMenuProps) {
   const [open, setOpen] = useState<boolean>(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isRedirectPending, startRedirect] = useTransition();
+  const logoutStarted = useRef(false);
+  const redirectStarted = useRef(false);
   const { t } = useLanguage();
+  const router = useRouter();
   const joinHref = role === null ? "/sign-up?next=%2Fjoin" : "/join";
   const closeMenu = () => setOpen(false);
   const signOutLabel = t("Sign out");
+  const isSignOutPending = isLoggingOut || isRedirectPending;
+
+  useEffect(() => {
+    if (!redirectStarted.current || isRedirectPending) return;
+    redirectStarted.current = false;
+    logoutStarted.current = false;
+    setIsLoggingOut(false);
+  }, [isRedirectPending]);
+
+  async function handleSignOut(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (logoutStarted.current) return;
+
+    logoutStarted.current = true;
+    setIsLoggingOut(true);
+    try {
+      const result = await logout();
+      if (!result.ok) {
+        toast.error(t(result.error ?? "Could not sign out. Please try again."));
+        logoutStarted.current = false;
+        setIsLoggingOut(false);
+        return;
+      }
+
+      toast.success(t("You have been signed out."));
+      redirectStarted.current = true;
+      startRedirect(() => router.replace("/"));
+    } catch (error) {
+      console.error("Failed to sign out.", error);
+      toast.error(t("Could not sign out. Please try again."));
+      logoutStarted.current = false;
+      setIsLoggingOut(false);
+    }
+  }
 
   return (
     <section className="sticky top-0 z-40 border-b border-border bg-background">
@@ -71,6 +126,15 @@ export default function NavbarMenu({
         </Link>
 
         <div className="ms-auto flex items-center gap-2 md:gap-3">
+          {isSignOutPending && role === null && (
+            <span
+              role="status"
+              className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground"
+            >
+              <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+              {t("Logging out...")}
+            </span>
+          )}
           <nav className="hidden items-center gap-3 md:flex">
             {role === null ? (
               <>
@@ -83,17 +147,33 @@ export default function NavbarMenu({
               </>
             ) : role === "USER" ? (
               <>
-                <SignOutForm label={signOutLabel} />
+                <SignOutForm
+                  label={signOutLabel}
+                  isLoggingOut={isSignOutPending}
+                  onSignOut={handleSignOut}
+                />
                 <Link href={joinHref} className={desktopPrimaryLinkClass}>
                   {t("Join as craftsman")}
                 </Link>
               </>
             ) : role === "ADMIN" ? (
               <>
+                {craftsmanProfileId ? (
+                  <Link
+                    href="/my-profile"
+                    className={desktopLinkClass}
+                  >
+                    {t("My Profile")}
+                  </Link>
+                ) : null}
                 <Link href="/dashboard" className={desktopPrimaryLinkClass}>
                   {t("Dashboard")}
                 </Link>
-                <SignOutForm label={signOutLabel} />
+                <SignOutForm
+                  label={signOutLabel}
+                  isLoggingOut={isSignOutPending}
+                  onSignOut={handleSignOut}
+                />
               </>
             ) : (
               <>
@@ -105,7 +185,11 @@ export default function NavbarMenu({
                     {t("My Profile")}
                   </Link>
                 ) : null}
-                <SignOutForm label={signOutLabel} />
+                <SignOutForm
+                  label={signOutLabel}
+                  isLoggingOut={isSignOutPending}
+                  onSignOut={handleSignOut}
+                />
               </>
             )}
             <LanguageToggleButton className={desktopLinkClass} />
@@ -144,7 +228,12 @@ export default function NavbarMenu({
               </>
             ) : role === "USER" ? (
               <>
-                <SignOutForm mobile label={signOutLabel} />
+                <SignOutForm
+                  mobile
+                  label={signOutLabel}
+                  isLoggingOut={isSignOutPending}
+                  onSignOut={handleSignOut}
+                />
                 <Link
                   href={joinHref}
                   onClick={closeMenu}
@@ -155,6 +244,15 @@ export default function NavbarMenu({
               </>
             ) : role === "ADMIN" ? (
               <>
+                {craftsmanProfileId ? (
+                  <Link
+                    href="/my-profile"
+                    onClick={closeMenu}
+                    className={mobileLinkClass}
+                  >
+                    {t("My Profile")}
+                  </Link>
+                ) : null}
                 <Link
                   href="/dashboard"
                   onClick={closeMenu}
@@ -162,7 +260,12 @@ export default function NavbarMenu({
                 >
                   {t("Dashboard")}
                 </Link>
-                <SignOutForm mobile label={signOutLabel} />
+                <SignOutForm
+                  mobile
+                  label={signOutLabel}
+                  isLoggingOut={isSignOutPending}
+                  onSignOut={handleSignOut}
+                />
               </>
             ) : (
               <>
@@ -175,7 +278,12 @@ export default function NavbarMenu({
                     {t("My Profile")}
                   </Link>
                 ) : null}
-                <SignOutForm mobile label={signOutLabel} />
+                <SignOutForm
+                  mobile
+                  label={signOutLabel}
+                  isLoggingOut={isSignOutPending}
+                  onSignOut={handleSignOut}
+                />
               </>
             )}
             <LanguageToggleButton

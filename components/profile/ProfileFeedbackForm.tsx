@@ -104,18 +104,27 @@ export default function ProfileFeedbackForm({
       formData.set("review", data.comment);
 
       startTransition(async () => {
-        const result = await submitReview(craftsmanId, {}, formData);
-        if (result.fieldErrors) {
-          setReviewErrors(result.fieldErrors);
-        }
-        if (result.error) {
-          setServerError(result.error);
-          return;
-        }
-        if (result.ok) {
-          onReviewSaved({ rating: selectedRating, comment: data.comment });
-          router.refresh();
-          onClose();
+        try {
+          const result = await submitReview(craftsmanId, {}, formData);
+          if (result.fieldErrors) {
+            setReviewErrors(result.fieldErrors);
+          }
+          if (result.error) {
+            setServerError(result.error);
+            return;
+          }
+          if (result.fieldErrors) {
+            return;
+          }
+          if (result.ok) {
+            onReviewSaved({ rating: selectedRating, comment: data.comment });
+            router.refresh();
+            onClose();
+          }
+        } catch (error) {
+          console.error("Failed to save review.", error);
+          const errorMessage = "Could not save your review. Please try again.";
+          setServerError(errorMessage);
         }
       });
       return;
@@ -135,17 +144,27 @@ export default function ProfileFeedbackForm({
     formData.set("details", details);
 
     startTransition(async () => {
-      const result = await submitComplaint(craftsmanId, {}, formData);
-      if (result.fieldErrors) {
-        setComplaintErrors(result.fieldErrors);
-      }
-      if (result.error) {
-        setServerError(result.error);
-        return;
-      }
-      if (result.ok) {
-        router.refresh();
-        onClose();
+      try {
+        const result = await submitComplaint(craftsmanId, {}, formData);
+        if (result.fieldErrors) {
+          setComplaintErrors(result.fieldErrors);
+        }
+        if (result.error) {
+          setServerError(result.error);
+          return;
+        }
+        if (result.fieldErrors) {
+          return;
+        }
+        if (result.ok) {
+          router.refresh();
+          onClose();
+        }
+      } catch (error) {
+        console.error("Failed to submit complaint.", error);
+        const errorMessage =
+          "Could not submit your complaint. Please try again.";
+        setServerError(errorMessage);
       }
     });
   }

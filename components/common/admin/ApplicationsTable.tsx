@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   approveApplicationAction,
@@ -8,6 +8,7 @@ import {
 import type { Application } from "@/types/application";
 import ApplicationDetails from "./ApplicationDetails";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { toast } from "sonner";
 
 function formatDate(date: string, locale: "ar" | "en") {
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
@@ -33,15 +34,13 @@ function ApplicationsTable({
 }) {
   const router = useRouter();
   const { locale, t } = useLanguage();
-  const [applications, removeOptimistic] = useOptimistic(
-    initialApplications,
-    (current, reviewedId: string) =>
-      current.filter((application) => application.id !== reviewedId),
-  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [pendingDecision, setPendingDecision] = useState<{
+    id: string;
+    decision: "approve" | "reject";
+  } | null>(null);
 
-  const selectedApplication = applications.find(
+  const selectedApplication = initialApplications.find(
     (application) => application.id === selectedId,
   );
 
@@ -49,24 +48,37 @@ function ApplicationsTable({
     if (!selectedApplication) return;
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setSelectedId(null);
+      if (event.key === "Escape" && !pendingDecision) setSelectedId(null);
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedApplication]);
+  }, [pendingDecision, selectedApplication]);
 
-  function reviewApplication(id: string, decision: "approve" | "reject") {
-    startTransition(async () => {
-      removeOptimistic(id);
-      if (decision === "approve") {
-        await approveApplicationAction(id);
-      } else {
-        await rejectApplicationAction(id);
+  async function reviewApplication(id: string, decision: "approve" | "reject") {
+    if (pendingDecision) return;
+    setPendingDecision({ id, decision });
+    try {
+      const result =
+        decision === "approve"
+          ? await approveApplicationAction(id)
+          : await rejectApplicationAction(id);
+      if (!result.ok) {
+        toast.error(t(result.error ?? "Could not update application. Please try again."));
+        return;
       }
+
+      toast.success(
+        t(decision === "approve" ? "Application approved." : "Application rejected."),
+      );
       setSelectedId(null);
       router.refresh();
-    });
+    } catch (error) {
+      console.error("Failed to review application.", error);
+      toast.error(t("Could not update application. Please try again."));
+    } finally {
+      setPendingDecision(null);
+    }
   }
 
   return (
@@ -101,7 +113,7 @@ function ApplicationsTable({
               </tr>
             </thead>
             <tbody>
-              {applications.map((application) => (
+              {initialApplications.map((application) => (
                 <tr
                   key={application.id}
                   onClick={() => setSelectedId(application.id)}
@@ -135,7 +147,7 @@ function ApplicationsTable({
               ))}
             </tbody>
           </table>
-          {applications.length === 0 && (
+          {initialApplications.length === 0 && (
             <p className="px-5 py-10 text-center text-sm text-muted-foreground">
               {t("No applications are waiting for review.")}
             </p>
@@ -147,7 +159,11 @@ function ApplicationsTable({
         <ApplicationDetails
           key={selectedApplication.id}
           application={selectedApplication}
-          isPending={isPending}
+          pendingDecision={
+            pendingDecision?.id === selectedApplication.id
+              ? pendingDecision.decision
+              : null
+          }
           onClose={() => setSelectedId(null)}
           onReview={reviewApplication}
         />

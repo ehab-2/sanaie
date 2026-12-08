@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Cairo, Ubuntu } from "next/font/google";
 import { LanguageProvider } from "@/components/common/LanguageProvider";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const ubuntu = Ubuntu({
@@ -42,6 +43,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background font-body text-foreground antialiased">
         <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
+        <Toaster position="top-center" richColors />
       </body>
     </html>
   );

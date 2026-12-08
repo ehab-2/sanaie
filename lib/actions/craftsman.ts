@@ -189,7 +189,7 @@ export async function updateCraftsmanProfile(
   formData: FormData
 ): Promise<CraftsmanProfileActionState> {
   const user = await requireUser("/login");
-  if (user.role !== "CRAFTSMAN") {
+  if (user.role !== "CRAFTSMAN" && user.role !== "ADMIN") {
     return { error: "Only craftspeople can edit a craftsman profile." };
   }
 

@@ -9,11 +9,15 @@ import {
   getCraftsmanProfileForOwner,
   getCraftsmanReviews,
 } from "@/lib/queries/directory";
+import { getMySuspensionComplaints } from "@/lib/queries/craftsman";
 
 async function MyProfileContent() {
   await connection();
   const user = await requireUser("/login");
-  if (user.role !== "CRAFTSMAN") {
+  if (
+    !user.craftsmanProfile ||
+    (user.role !== "CRAFTSMAN" && user.role !== "ADMIN")
+  ) {
     redirect("/");
   }
 
@@ -24,13 +28,19 @@ async function MyProfileContent() {
   if (!profile || !craftsman) {
     notFound();
   }
-  const reviews = await getCraftsmanReviews(profile.id);
+  const [reviews, suspensionComplaints] = await Promise.all([
+    getCraftsmanReviews(profile.id),
+    craftsman.status === "suspended"
+      ? getMySuspensionComplaints(profile.id)
+      : Promise.resolve({ complaints: [], totalCount: 0 }),
+  ]);
 
   return (
     <CraftsmanProfileContent
       mode="owner"
       craftsman={craftsman}
       reviews={reviews}
+      suspensionComplaints={suspensionComplaints}
       editableProfile={{
         name: profile.user.name,
         trade: profile.trade,

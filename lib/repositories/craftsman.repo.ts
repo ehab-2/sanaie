@@ -442,7 +442,7 @@ export async function createCraftsmanApplication(input: {
 }
 
 /**
- * Approves a pending craftsman application and promotes the user's role to CRAFTSMAN.
+ * Approves a pending craftsman application and promotes regular users to CRAFTSMAN.
  */
 export async function approveCraftsmanApplication(craftsmanId: string) {
   return prisma.$transaction(async (tx) => {
@@ -452,8 +452,8 @@ export async function approveCraftsmanApplication(craftsmanId: string) {
       select: { id: true, userId: true },
     });
 
-    await tx.user.update({
-      where: { id: profile.userId },
+    await tx.user.updateMany({
+      where: { id: profile.userId, role: "USER" },
       data: { role: "CRAFTSMAN" },
     });
 

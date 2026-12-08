@@ -176,6 +176,7 @@ export async function submitCraftsmanApplication(
 
   revalidatePath("/join");
   revalidatePath("/dashboard/applications");
+  revalidatePath("/", "layout");
 
   return {
     ok: true,

@@ -4,6 +4,7 @@ type TranslationValues = Record<string, string | number>;
 
 const arabicTranslations: Record<string, string> = {
   "Sign in": "دخول",
+  "Login": "تسجيل دخول",
   "Sign up": "حساب جديد",
   "Sign up now": "اعمل حساب",
   "Join as craftsman": "انضم كصنايعي",
@@ -92,7 +93,6 @@ const arabicTranslations: Record<string, string> = {
   "{count} yr experience": "خبرة {count} سنة",
   "WhatsApp": "واتساب",
   "A directory of independent craftspeople and technicians across Egypt.": "دليل للصنايعية والفنيين المستقلين في كل مصر.",
-  "Apply to join": "قدّم طلب انضمام",
   "Craftsmen": "الصنايعية",
   "All rights reserved": "كل الحقوق محفوظة",
   "Based in": "المحافظة",

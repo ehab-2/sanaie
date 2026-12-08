@@ -165,7 +165,11 @@ export default function NavbarMenu({
                   >
                     {t("My Profile")}
                   </Link>
-                ) : null}
+                ) : (
+                  <Link href="/join" className={desktopPrimaryLinkClass}>
+                    {t("Join as craftsman")}
+                  </Link>
+                )}
                 <Link href="/dashboard" className={desktopPrimaryLinkClass}>
                   {t("Dashboard")}
                 </Link>
@@ -252,7 +256,15 @@ export default function NavbarMenu({
                   >
                     {t("My Profile")}
                   </Link>
-                ) : null}
+                ) : (
+                  <Link
+                    href="/join"
+                    onClick={closeMenu}
+                    className={mobilePrimaryLinkClass}
+                  >
+                    {t("Join as craftsman")}
+                  </Link>
+                )}
                 <Link
                   href="/dashboard"
                   onClick={closeMenu}
